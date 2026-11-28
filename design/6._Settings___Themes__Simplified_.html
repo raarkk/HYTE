@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary-fixed-dim":"#7dd3fc","surface-container-high":"#1a2438","on-secondary-fixed-variant":"#2a4a5e","tertiary-fixed":"#e8d0ff","primary-container":"#0e4d6e","secondary-fixed":"#c0d8e8","secondary":"#88b4cc","on-primary-fixed-variant":"#004d73","surface-container":"#141c2e","on-error":"#1a0000","secondary-fixed-dim":"#88b4cc","surface":"#0f1524","on-surface":"#e0e8f0","inverse-on-surface":"#0a0e1a","on-error-container":"#ffb3b3","on-surface-variant":"#a0b4c4","on-background":"#e0e8f0","inverse-surface":"#e0e8f0","on-tertiary-fixed-variant":"#4d2a73","inverse-primary":"#0a4c6e","outline-variant":"#2a3a48","surface-tint":"#7dd3fc","on-secondary-container":"#c0d8e8","primary":"#7dd3fc","secondary-container":"#1a3a4e","tertiary":"#c8a0f0","surface-container-lowest":"#0a0e1a","surface-bright":"#1a2438","surface-variant":"#1a2438","background":"#0a0e1a","error-container":"#3d1414","on-primary-fixed":"#001f2e","on-tertiary":"#1a002e","on-tertiary-fixed":"#1a002e","surface-dim":"#0f1524","surface-container-low":"#111828","on-secondary":"#001f2e","on-tertiary-container":"#e8d0ff","outline":"#4a6070","surface-container-highest":"#202c42","on-primary":"#001f2e","on-primary-container":"#c8eaff","primary-fixed":"#c8eaff","tertiary-container":"#3d2060","tertiary-fixed-dim":"#c8a0f0","on-secondary-fixed":"#0d1f2b","error":"#ff6b6b"},borderRadius:{DEFAULT:"0.5rem",lg:"1rem",xl:"1.5rem",full:"9999px"},spacing:{},fontFamily:{headline:["Inter"],display:["Inter"],body:["Inter"],label:["Inter"]},fontSize:{}}}}</script></head><body class="bg-background font-body text-on-surface min-h-screen selection:bg-primary/20 selection:text-primary"><header class="fixed top-0 left-0 right-0 z-50 bg-surface/75 backdrop-blur-xl border-b border-primary/10 shadow-[0_4px_20px_rgba(0,0,0,0.4)]"><div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-6"><div class="flex items-center gap-8"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-xl bg-primary-container/60 border border-primary/20 flex items-center justify-center text-primary shadow-[0_0_15px_rgba(125,211,252,0.15)]"><span class="material-symbols-outlined text-[20px]">graphic_eq</span></div><div class="flex flex-col"><span class="font-headline font-semibold text-base tracking-tight text-on-surface">HYTE <span class="text-primary font-normal">MUSIC</span></span></div></div><nav class="hidden md:flex items-center gap-6 h-16" data-active-classes="text-primary border-b-2 border-primary font-medium"><a class="h-full flex items-center text-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="home" href="#">Home</a><a class="h-full flex items-center text-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="search" href="#">Search</a><a class="h-full flex items-center text-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="library" href="#">Library</a><a aria-current="page" class="h-full flex items-center transition-colors text-primary border-b-2 border-primary font-medium" data-path="settings" href="#">Settings</a></nav></div><div class="flex-1 max-w-md hidden sm:block"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant text-[18px] pointer-events-none">search</span><input class="w-full h-9 pl-10 pr-4 rounded-full bg-surface-container/60 border border-outline/30 text-xs text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/40 transition-all" placeholder="Search artists, tracks, or albums..." type="text"/></div></div><div class="flex items-center gap-3.5"><button class="w-9 h-9 rounded-full bg-surface-container-high/40 hover:bg-surface-container-high/80 border border-outline-variant/40 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-all" title="Audio Quality"><span class="material-symbols-outlined text-[19px]">tune</span></button><button class="w-9 h-9 rounded-full bg-surface-container-high/40 hover:bg-surface-container-high/80 border border-outline-variant/40 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-all" title="Notifications"><span class="material-symbols-outlined text-[19px]">notifications</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-[0_0_12px_rgba(125,211,252,0.3)]"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 pb-28 min-h-screen bg-background"><div class="flex flex-col w-full">
+<div class="relative w-full max-w-6xl mx-auto px-6 py-8 md:py-12">
+<!-- Atmospheric Ambient Glows -->
+<div class="absolute -top-12 -left-20 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute top-1/3 -right-24 w-80 h-80 bg-tertiary/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute bottom-10 left-1/4 w-[32rem] h-64 bg-primary-container/20 rounded-full blur-[100px] pointer-events-none -z-10"></div>
+<!-- Header Section (Clean, Jargon-Free, Architectural) -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+<div class="space-y-2">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high/60 backdrop-blur-md shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+<span class="text-[11px] font-medium tracking-wider uppercase text-primary">System Preferences</span>
+</div>
+<h1 class="text-3xl sm:text-4xl lg:text-5xl font-headline font-semibold text-on-surface tracking-tight">
+          Settings <span class="text-on-surface-variant font-light">&amp; Personalization</span>
+</h1>
+<p class="text-sm sm:text-base text-on-surface-variant max-w-xl">
+          Customize your auditory sanctuary, audio aesthetic, lyric sources, and automated cloud sync with intuitive clarity.
+        </p>
+</div>
+<!-- Quick Status Glass Badge -->
+<div class="flex items-center gap-3 bg-surface-container/70 backdrop-blur-xl px-4 py-3 rounded-2xl shadow-sm self-start md:self-auto">
+<div class="w-8 h-8 rounded-xl bg-primary-container/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</div>
+<div class="flex flex-col">
+<span class="text-xs font-semibold text-on-surface">Hyte Cloud Vault</span>
+<span class="text-[11px] text-primary flex items-center gap-1">
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-primary"></span>
+            All Settings Synced
+          </span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left Column: Themes & Battery (7 cols) -->
+<div class="lg:col-span-7 space-y-8">
+<!-- SECTION 1: Appearance & Player Themes -->
+<section class="bg-surface-container/60 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shadow-md relative overflow-hidden group">
+<div class="flex items-center justify-between gap-4 mb-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-2xl bg-surface-container-high flex items-center justify-center text-primary shadow-inner">
+<span class="material-symbols-outlined text-[22px]">palette</span>
+</div>
+<div>
+<h2 class="text-lg font-headline font-semibold text-on-surface">Appearance &amp; Visuals</h2>
+<p class="text-xs text-on-surface-variant">Select your canvas atmosphere &amp; player illumination</p>
+</div>
+</div>
+<!-- Dark Mode Glass Switch -->
+<label class="flex items-center gap-2.5 cursor-pointer select-none bg-surface-container-high/80 px-3 py-1.5 rounded-full">
+<span class="material-symbols-outlined text-primary text-[18px]">dark_mode</span>
+<span class="text-xs font-medium text-on-surface">Dark Mode</span>
+<div class="relative inline-flex items-center cursor-pointer ml-1">
+<input checked="" class="sr-only peer" id="dark-mode-toggle" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-primary after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container"></div>
+</div>
+</label>
+</div>
+<!-- Theme Visual Picker Bento Grid -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mb-6" id="theme-grid">
+<!-- Theme Card 1: Glacier (Active Default) -->
+<button class="theme-card active group/card relative flex flex-col p-3 rounded-2xl bg-surface-container-high/90 text-left transition-all duration-300 shadow-lg ring-2 ring-primary/80 ring-offset-2 ring-offset-background" data-theme="glacier">
+<div class="relative w-full h-24 rounded-xl overflow-hidden mb-3 bg-gradient-to-br from-[#0e4d6e] via-[#0f1524] to-[#7dd3fc]/20 flex items-center justify-center shadow-inner">
+<div class="absolute inset-0 bg-primary/10 opacity-60 mix-blend-screen"></div>
+<div class="w-12 h-12 rounded-full bg-primary/20 backdrop-blur-md flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-primary text-[22px]">ac_unit</span>
+</div>
+<span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center text-[12px] shadow-sm">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</span>
+</div>
+<span class="text-xs font-semibold text-on-surface">Glacier</span>
+<span class="text-[10px] text-primary truncate">Blue &amp; Silver Frost</span>
+</button>
+<!-- Theme Card 2: Obsidian -->
+<button class="theme-card group/card relative flex flex-col p-3 rounded-2xl bg-surface-container-high/40 hover:bg-surface-container-high/70 text-left transition-all duration-300 shadow-sm" data-theme="obsidian">
+<div class="relative w-full h-24 rounded-xl overflow-hidden mb-3 bg-gradient-to-br from-[#0a0e1a] via-[#141824] to-[#1e2436] flex items-center justify-center shadow-inner">
+<div class="w-12 h-12 rounded-full bg-white/5 backdrop-blur-md flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[22px]">blur_on</span>
+</div>
+</div>
+<span class="text-xs font-semibold text-on-surface">Obsidian</span>
+<span class="text-[10px] text-on-surface-variant truncate">Pitch Black Onyx</span>
+</button>
+<!-- Theme Card 3: Minimal Light -->
+<button class="theme-card group/card relative flex flex-col p-3 rounded-2xl bg-surface-container-high/40 hover:bg-surface-container-high/70 text-left transition-all duration-300 shadow-sm" data-theme="light">
+<div class="relative w-full h-24 rounded-xl overflow-hidden mb-3 bg-gradient-to-br from-[#c8eaff] via-[#e0e8f0] to-[#ffffff] flex items-center justify-center shadow-inner">
+<div class="w-12 h-12 rounded-full bg-slate-900/10 backdrop-blur-md flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-slate-800 text-[22px]">light_mode</span>
+</div>
+</div>
+<span class="text-xs font-semibold text-on-surface">Pure Frost</span>
+<span class="text-[10px] text-on-surface-variant truncate">Clean Alabaster</span>
+</button>
+<!-- Theme Card 4: Neon Pulse -->
+<button class="theme-card group/card relative flex flex-col p-3 rounded-2xl bg-surface-container-high/40 hover:bg-surface-container-high/70 text-left transition-all duration-300 shadow-sm" data-theme="neon">
+<div class="relative w-full h-24 rounded-xl overflow-hidden mb-3 bg-gradient-to-br from-[#3d2060] via-[#0a0e1a] to-[#c8a0f0]/30 flex items-center justify-center shadow-inner">
+<div class="w-12 h-12 rounded-full bg-tertiary/20 backdrop-blur-md flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-tertiary text-[22px]">electric_bolt</span>
+</div>
+</div>
+<span class="text-xs font-semibold text-on-surface">Neon Pulse</span>
+<span class="text-[10px] text-on-surface-variant truncate">Deep Violet Glow</span>
+</button>
+</div>
+<!-- Mini Theme Visualizer Preview Widget -->
+<div class="p-4 rounded-2xl bg-surface-container-lowest/80 backdrop-blur-lg flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">magic_button</span>
+</div>
+<div class="flex flex-col">
+<span class="text-xs font-medium text-on-surface">Dynamic Glass Reflections</span>
+<span class="text-[11px] text-on-surface-variant">Blur album artwork under transparent overlays</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-primary after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</section>
+<!-- SECTION 2: Battery Saver -->
+<section class="bg-surface-container/60 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shadow-md relative overflow-hidden">
+<div class="flex items-start justify-between gap-4 mb-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-2xl bg-surface-container-high flex items-center justify-center text-primary shadow-inner">
+<span class="material-symbols-outlined text-[22px]">battery_saver</span>
+</div>
+<div>
+<h2 class="text-lg font-headline font-semibold text-on-surface">Battery Saver</h2>
+<p class="text-xs text-on-surface-variant">Pauses background animations to extend battery life.</p>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-medium tracking-wide bg-primary/10 text-primary">
+              AUTO ACTIVE
+            </span>
+</div>
+<!-- Friendly 3-option Segmented Selector -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-1.5 rounded-2xl bg-surface-container-lowest/80 backdrop-blur-md">
+<!-- Option 1: Auto -->
+<button class="battery-option active flex flex-col p-3.5 rounded-xl bg-surface-container-high text-left transition-all duration-200 shadow-sm relative group" data-battery="auto">
+<div class="flex items-center justify-between mb-1">
+<span class="text-xs font-semibold text-primary">Auto</span>
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+</div>
+<span class="text-[11px] text-on-surface-variant leading-tight">When Battery Saver is on in OS</span>
+</button>
+<!-- Option 2: Always On -->
+<button class="battery-option flex flex-col p-3.5 rounded-xl hover:bg-surface-container-high/50 text-left transition-all duration-200 group" data-battery="always">
+<div class="flex items-center justify-between mb-1">
+<span class="text-xs font-semibold text-on-surface group-hover:text-primary transition-colors">Always On</span>
+<span class="w-2 h-2 rounded-full bg-transparent group-hover:bg-outline"></span>
+</div>
+<span class="text-[11px] text-on-surface-variant leading-tight">Maximum battery preservation</span>
+</button>
+<!-- Option 3: Off -->
+<button class="battery-option flex flex-col p-3.5 rounded-xl hover:bg-surface-container-high/50 text-left transition-all duration-200 group" data-battery="off">
+<div class="flex items-center justify-between mb-1">
+<span class="text-xs font-semibold text-on-surface group-hover:text-primary transition-colors">Off</span>
+<span class="w-2 h-2 rounded-full bg-transparent group-hover:bg-outline"></span>
+</div>
+<span class="text-[11px] text-on-surface-variant leading-tight">Full 120 FPS visual effects</span>
+</button>
+</div>
+<!-- Energy Impact Sparkline Visualization -->
+<div class="mt-4 pt-4 flex items-center justify-between text-xs text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">eco</span>
+<span>Estimated playback extension:</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-mono text-primary font-semibold">+2.8 hrs</span>
+<!-- Mini SVG Inline Chart -->
+<svg class="w-20 h-5 text-primary" fill="none" viewbox="0 0 80 20">
+<path d="M0 16 C 20 16, 25 10, 45 10 C 65 10, 70 4, 80 4" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+<circle cx="80" cy="4" fill="currentColor" r="2.5"></circle>
+</svg>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column: Lyric Providers & Cloud Backup (5 cols) -->
+<div class="lg:col-span-5 space-y-8">
+<!-- SECTION 3: Lyric Providers (Drag & Reorder) -->
+<section class="bg-surface-container/60 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shadow-md relative">
+<div class="flex items-center justify-between gap-4 mb-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-2xl bg-surface-container-high flex items-center justify-center text-primary shadow-inner">
+<span class="material-symbols-outlined text-[22px]">lyrics</span>
+</div>
+<div>
+<h2 class="text-lg font-headline font-semibold text-on-surface">Lyric Providers</h2>
+<p class="text-xs text-on-surface-variant">Drag handles to prioritize lyric fallback order</p>
+</div>
+</div>
+<button class="text-on-surface-variant hover:text-primary transition-colors" title="Help &amp; info">
+<span class="material-symbols-outlined text-[18px]">info</span>
+</button>
+</div>
+<!-- Interactive Provider List -->
+<div class="space-y-3" id="lyrics-list">
+<!-- Provider 1: Musixmatch (Primary) -->
+<div class="provider-item group bg-surface-container-high/70 hover:bg-surface-container-high/95 p-3.5 rounded-2xl flex items-center justify-between transition-all duration-200 shadow-sm cursor-grab active:cursor-grabbing">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-outline group-hover:text-primary text-[20px] transition-colors">drag_indicator</span>
+<div class="w-8 h-8 rounded-xl bg-primary-container/40 flex items-center justify-center text-primary font-bold text-xs shrink-0">
+                  MX
+                </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="text-xs font-semibold text-on-surface">Musixmatch</span>
+<span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-primary/20 text-primary">PRIMARY</span>
+</div>
+<span class="text-[11px] text-on-surface-variant truncate">Syllable-synchronized matching</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer ml-3">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4.5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-3.5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-primary after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<!-- Provider 2: LRCLIB -->
+<div class="provider-item group bg-surface-container-high/70 hover:bg-surface-container-high/95 p-3.5 rounded-2xl flex items-center justify-between transition-all duration-200 shadow-sm cursor-grab active:cursor-grabbing">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-outline group-hover:text-primary text-[20px] transition-colors">drag_indicator</span>
+<div class="w-8 h-8 rounded-xl bg-surface-container flex items-center justify-center text-secondary font-bold text-xs shrink-0">
+                  LR
+                </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="text-xs font-semibold text-on-surface">LRCLIB</span>
+<span class="text-[10px] text-on-surface-variant">Community Open</span>
+</div>
+<span class="text-[11px] text-on-surface-variant truncate">Fast time-stamped library</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer ml-3">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4.5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-3.5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-primary after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<!-- Provider 3: Genius -->
+<div class="provider-item group bg-surface-container-high/70 hover:bg-surface-container-high/95 p-3.5 rounded-2xl flex items-center justify-between transition-all duration-200 shadow-sm cursor-grab active:cursor-grabbing">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-outline group-hover:text-primary text-[20px] transition-colors">drag_indicator</span>
+<div class="w-8 h-8 rounded-xl bg-tertiary-container/30 flex items-center justify-center text-tertiary font-bold text-xs shrink-0">
+                  G
+                </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="text-xs font-semibold text-on-surface">Genius</span>
+<span class="text-[10px] text-tertiary">Annotated</span>
+</div>
+<span class="text-[11px] text-on-surface-variant truncate">Full plain-text &amp; songwriter notes</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer ml-3">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4.5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-3.5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-primary after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</div>
+<div class="mt-4 flex items-center justify-between text-[11px] text-on-surface-variant/80 px-1">
+<span>Fallback sequence runs automatically if lyrics aren't found.</span>
+</div>
+</section>
+<!-- SECTION 4: Backup & Export -->
+<section class="bg-surface-container/60 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shadow-md relative">
+<div class="flex items-center gap-3 mb-5">
+<div class="w-10 h-10 rounded-2xl bg-surface-container-high flex items-center justify-center text-primary shadow-inner">
+<span class="material-symbols-outlined text-[22px]">cloud_sync</span>
+</div>
+<div>
+<h2 class="text-lg font-headline font-semibold text-on-surface">Backup &amp; Export</h2>
+<p class="text-xs text-on-surface-variant">Safeguard playlists, playback history, &amp; audio tags</p>
+</div>
+</div>
+<!-- Cloud Sync Card -->
+<div class="p-4 rounded-2xl bg-surface-container-lowest/80 backdrop-blur-md mb-6 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-2.5 h-2.5 rounded-full bg-primary shadow-[0_0_8px_rgba(125,211,252,0.8)]"></div>
+<span class="text-xs font-semibold text-on-surface">Cloud Sync</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" id="cloud-sync-toggle" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-primary after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<div class="flex items-center justify-between text-xs pt-2 border-t border-white/5">
+<span class="text-on-surface-variant" id="sync-status-text">Last backed up 5 mins ago</span>
+<button class="inline-flex items-center gap-1.5 text-primary hover:text-primary-fixed-dim font-medium transition-colors text-xs" id="sync-now-btn">
+<span class="material-symbols-outlined text-[15px]" id="sync-icon">refresh</span>
+<span>Sync Now</span>
+</button>
+</div>
+</div>
+<!-- Export Data Action Cards -->
+<div class="space-y-2.5">
+<span class="text-[11px] font-medium tracking-wide uppercase text-on-surface-variant/70 px-1">Export Library Data</span>
+<div class="grid grid-cols-2 gap-3">
+<!-- Export as CSV -->
+<button class="group p-3.5 rounded-2xl bg-surface-container-high/60 hover:bg-surface-container-high hover:scale-[1.02] active:scale-95 transition-all text-left flex flex-col gap-2 shadow-sm">
+<div class="w-7 h-7 rounded-xl bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[16px]">table_chart</span>
+</div>
+<div>
+<div class="text-xs font-semibold text-on-surface">Export CSV</div>
+<div class="text-[10px] text-on-surface-variant">Spreadsheets &amp; DJ logs</div>
+</div>
+</button>
+<!-- Export as PDF -->
+<button class="group p-3.5 rounded-2xl bg-surface-container-high/60 hover:bg-surface-container-high hover:scale-[1.02] active:scale-95 transition-all text-left flex flex-col gap-2 shadow-sm">
+<div class="w-7 h-7 rounded-xl bg-surface-container flex items-center justify-center text-secondary group-hover:bg-secondary group-hover:text-on-secondary transition-colors">
+<span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+</div>
+<div>
+<div class="text-xs font-semibold text-on-surface">Export PDF</div>
+<div class="text-[10px] text-on-surface-variant">Printable album catalog</div>
+</div>
+</button>
+</div>
+</div>
+</section>
+</div>
+</div>
+<!-- Bottom Reassurance Banner -->
+<div class="mt-12 p-6 rounded-3xl bg-surface-container-high/30 backdrop-blur-xl flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-2xl bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[24px]">lock_reset</span>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-semibold text-on-surface">Need to start fresh?</span>
+<span class="text-xs text-on-surface-variant">You can reset all audio enhancers, caches, and custom visual presets with one click.</span>
+</div>
+</div>
+<button class="px-5 py-2.5 rounded-full bg-surface-container-high hover:bg-surface-variant text-xs font-medium text-on-surface transition-all shrink-0">
+        Reset Preferences to Default
+      </button>
+</div>
+</div>
+</div>
+<script>
+  // Theme Card Selector
+  const themeCards = document.querySelectorAll('.theme-card');
+  themeCards.forEach(card => {
+    card.addEventListener('click', () => {
+      themeCards.forEach(c => {
+        c.classList.remove('active', 'ring-2', 'ring-primary/80', 'ring-offset-2', 'ring-offset-background', 'bg-surface-container-high/90');
+        c.classList.add('bg-surface-container-high/40');
+        const check = c.querySelector('.material-symbols-outlined');
+        const checkWrapper = c.querySelector('span.absolute');
+        if (checkWrapper) checkWrapper.remove();
+      });
+      card.classList.remove('bg-surface-container-high/40');
+      card.classList.add('active', 'ring-2', 'ring-primary/80', 'ring-offset-2', 'ring-offset-background', 'bg-surface-container-high/90');
+      
+      const thumb = card.firstElementChild;
+      const indicator = document.createElement('span');
+      indicator.className = 'absolute top-2 right-2 w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center text-[12px] shadow-sm';
+      indicator.innerHTML = '<span class="material-symbols-outlined text-[14px]">check</span>';
+      thumb.appendChild(indicator);
+    });
+  });
+
+  // Battery Saver Selector
+  const batteryOptions = document.querySelectorAll('.battery-option');
+  batteryOptions.forEach(opt => {
+    opt.addEventListener('click', () => {
+      batteryOptions.forEach(b => {
+        b.classList.remove('active', 'bg-surface-container-high');
+        const dot = b.querySelector('span:last-child');
+        dot.className = 'w-2 h-2 rounded-full bg-transparent group-hover:bg-outline';
+        const title = b.querySelector('span:first-child');
+        title.className = 'text-xs font-semibold text-on-surface group-hover:text-primary transition-colors';
+      });
+      opt.classList.add('active', 'bg-surface-container-high');
+      const dot = opt.querySelector('span:last-child');
+      dot.className = 'w-2 h-2 rounded-full bg-primary';
+      const title = opt.querySelector('span:first-child');
+      title.className = 'text-xs font-semibold text-primary';
+    });
+  });
+
+  // Cloud Sync Micro-Interaction
+  const syncBtn = document.getElementById('sync-now-btn');
+  const syncIcon = document.getElementById('sync-icon');
+  const syncStatus = document.getElementById('sync-status-text');
+
+  if (syncBtn && syncIcon && syncStatus) {
+    syncBtn.addEventListener('click', () => {
+      syncIcon.classList.add('animate-spin');
+      syncStatus.innerText = 'Syncing cloud snapshots...';
+      setTimeout(() => {
+        syncIcon.classList.remove('animate-spin');
+        syncStatus.innerText = 'Just now (All verified)';
+      }, 1200);
+    });
+  }
+</script></main><footer class="fixed bottom-0 left-0 right-0 z-50 bg-surface-container/85 backdrop-blur-2xl border-t border-primary/10 shadow-[0_-4px_24px_rgba(0,0,0,0.5)]"><div class="h-20 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-6"><div class="flex items-center gap-3.5 w-1/4 min-w-[200px]"><div class="w-12 h-12 rounded-lg bg-surface-container-high border border-outline/20 flex-shrink-0 relative overflow-hidden flex items-center justify-center group"><span class="material-symbols-outlined text-primary/40 text-[26px]">album</span><div class="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity"></div></div><div class="flex flex-col min-w-0"><span class="text-xs font-semibold text-on-surface truncate">Glacier Horizon (Original Mix)</span><span class="text-[11px] text-on-surface-variant truncate">Subzero Resonance • Polar Drift</span></div><button class="text-on-surface-variant hover:text-primary transition-colors p-1 flex-shrink-0 ml-1"><span class="material-symbols-outlined text-[18px]">favorite_border</span></button></div><div class="flex flex-col items-center gap-1.5 flex-1 max-w-xl"><div class="flex items-center gap-4"><button class="text-on-surface-variant hover:text-on-surface transition-colors p-1" title="Shuffle"><span class="material-symbols-outlined text-[18px]">shuffle</span></button><button class="text-on-surface hover:text-primary transition-colors p-1" title="Previous"><span class="material-symbols-outlined text-[20px]">skip_previous</span></button><button class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-[0_0_16px_rgba(125,211,252,0.4)] hover:bg-primary-fixed hover:scale-105 active:scale-95 transition-all" title="Play/Pause"><span class="material-symbols-outlined text-[20px]">play_arrow</span></button><button class="text-on-surface hover:text-primary transition-colors p-1" title="Next"><span class="material-symbols-outlined text-[20px]">skip_next</span></button><button class="text-on-surface-variant hover:text-on-surface transition-colors p-1" title="Repeat"><span class="material-symbols-outlined text-[18px]">repeat</span></button></div><div class="w-full flex items-center gap-2.5 text-[11px] font-mono text-on-surface-variant"><span class="text-right min-w-[32px]">02:14</span><div class="flex-1 h-1.5 bg-surface-container-highest rounded-full overflow-hidden relative cursor-pointer group"><div class="h-full bg-primary rounded-full relative w-2/5 shadow-[0_0_8px_rgba(125,211,252,0.6)]"></div></div><span class="min-w-[32px]">04:36</span></div></div><div class="flex items-center justify-end gap-3 w-1/4 min-w-[200px]"><button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high/60 hover:bg-surface-container-high border border-outline-variant/50 text-[11px] font-medium text-secondary hover:text-primary transition-colors" title="Fetch synchronized lyrics"><span class="material-symbols-outlined text-[14px]">sync</span><span>Refetch Lyrics</span></button><div class="flex items-center gap-2"><button class="text-on-surface-variant hover:text-on-surface transition-colors p-1" title="Queue"><span class="material-symbols-outlined text-[18px]">queue_music</span></button><button class="text-on-surface-variant hover:text-on-surface transition-colors p-1" title="Volume"><span class="material-symbols-outlined text-[18px]">volume_up</span></button><div class="w-16 h-1 bg-surface-container-highest rounded-full cursor-pointer hidden lg:block"><div class="h-full bg-on-surface-variant rounded-full w-3/4"></div></div></div></div></div></footer></body></html>

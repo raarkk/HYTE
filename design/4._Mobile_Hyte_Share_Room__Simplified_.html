@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"outline-variant":"#2a3a48","on-secondary-container":"#c0d8e8","inverse-on-surface":"#0a0e1a","on-secondary":"#001f2e","on-secondary-fixed":"#0d1f2b","on-background":"#e0e8f0","primary":"#7dd3fc","on-error-container":"#ffb3b3","primary-fixed-dim":"#7dd3fc","on-tertiary-container":"#e8d0ff","on-tertiary":"#1a002e","secondary-fixed-dim":"#88b4cc","on-primary-container":"#c8eaff","on-error":"#1a0000","secondary-container":"#1a3a4e","surface-container-highest":"#202c42","on-surface-variant":"#a0b4c4","surface-bright":"#1a2438","on-secondary-fixed-variant":"#2a4a5e","outline":"#4a6070","inverse-primary":"#0a4c6e","surface-variant":"#1a2438","tertiary":"#c8a0f0","tertiary-fixed-dim":"#c8a0f0","inverse-surface":"#e0e8f0","on-primary-fixed-variant":"#004d73","on-primary-fixed":"#001f2e","primary-fixed":"#c8eaff","secondary-fixed":"#c0d8e8","surface-container-lowest":"#0a0e1a","secondary":"#88b4cc","tertiary-container":"#3d2060","surface-container":"#141c2e","surface-container-low":"#111828","error":"#ff6b6b","surface-tint":"#7dd3fc","background":"#0a0e1a","surface":"#0f1524","surface-container-high":"#1a2438","on-tertiary-fixed":"#1a002e","surface-dim":"#0f1524","on-tertiary-fixed-variant":"#4d2a73","on-surface":"#e0e8f0","on-primary":"#001f2e","error-container":"#3d1414","primary-container":"#0e4d6e","tertiary-fixed":"#e8d0ff"},"borderRadius":{"DEFAULT":"0.5rem","lg":"1rem","xl":"1.5rem","full":"9999px"},"spacing":{},"fontFamily":{"headline":["Inter"],"display":["Inter"],"body":["Inter"],"label":["Inter"]},"fontSize":{}}}};</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-background text-on-surface font-body flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/60 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-5 flex items-center justify-between"><div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center"><span class="material-symbols-outlined text-primary text-[20px]">graphic_eq</span></div><span class="text-lg font-headline font-semibold tracking-tight text-on-surface">Hyte Music</span></div><div class="flex items-center gap-2"><button aria-label="Search" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-colors"><span class="material-symbols-outlined text-[22px]">search</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full flex-1 px-5 pt-16 pb-24 bg-background"><div class="flex flex-col w-full gap-5 pt-2 pb-20">
+<section class="relative overflow-hidden rounded-xl bg-surface/60 backdrop-blur-xl p-4 shadow-[0_0_30px_rgba(125,211,252,0.06)]">
+<div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-primary/10 blur-2xl pointer-events-none"></div>
+<div class="flex items-start justify-between gap-3">
+<div class="min-w-0 flex-1">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/15 text-primary text-[11px] font-label font-semibold tracking-wide mb-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+          Live Session
+        </div>
+<h1 class="text-lg font-headline font-semibold tracking-tight text-on-surface truncate">Late Night Synth &amp; Bass</h1>
+<p class="text-xs text-on-surface-variant mt-0.5">Hosted by Hyte Collective • Chill &amp; Social</p>
+</div>
+<button class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-primary/15 hover:bg-primary/25 text-primary text-xs font-medium transition-all active:scale-95" id="copyInviteBtn" type="button">
+<span class="material-symbols-outlined text-[16px]" id="copyInviteIcon">link</span>
+<span id="copyInviteText">Copy Invite</span>
+</button>
+</div>
+<div class="flex items-center justify-between mt-4 pt-3 bg-surface-container/40 -mx-4 -mb-4 px-4 py-2.5">
+<div class="flex items-center gap-2.5">
+<div class="flex -space-x-2">
+<img alt="Listener 1" class="w-7 h-7 rounded-full object-cover shadow-sm" data-alt="Portrait of a young woman with warm ambient cyan and lavender rim lighting, wearing sleek silver headphones, soft-focus dark navy studio background, modern digital music listener aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCl-0M-bxtJLvZjmSgh2cOcTWlsqv85uldBZkAXaIPXP09WniedW-jOfDVTtWXtwsC74mPJWK1ZO_u-NAyEZVTfwtkIOW6BdzXFmAUHyuaC6O9eIeon_UnA25DqPcJRZNKf2TclZ6RPzyOWUFoUJjvyUbTeqcdxqz9T1HifBkuDpkuRe0p7LZvvCvxbXt1WPxNr2Z1kZMK940e_LcKbcYczdTGU4aGr0xoPa3yofNA"/>
+<img alt="Listener 2" class="w-7 h-7 rounded-full object-cover shadow-sm" data-alt="Portrait of a young man in a dark minimalist hoodie lit by soft ice-blue neon glow, relaxed expression, frosted glass atmosphere, deep navy background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDyJzpi20qpFvzFMZGFA5DwFNtKSB78zuTkvJBfMKtQhQiPrrZwwyVm9CTwjVR8Ss8SEkkNFEHQBl2_qM_hk7o8pvPv1ccDqEJA5t70wIU7i7y3x0LGXfuAjHqMpmgH8DgVE93zWX_HkpqyM1eckx6aLXUj8-eAlkAE1baREUN2BFsp8OrIhwDq0mANJ-1vnw49UcEKZRPDvtGzHSS9B8wVl_oaJV164Fxgu8O4djU"/>
+<img alt="Listener 3" class="w-7 h-7 rounded-full object-cover shadow-sm" data-alt="Close-up portrait of a smiling music fan with subtle lavender and glacier blue reflections on glasses, nocturnal studio vibe, dark background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC5h869pOG0S8BSwiUt3-zVkaVWNGUATmLgNyUSsZez_x-BiV4LlDyvUdWv1ZuXgw9ptm51O51HSV2Vuiud3cEvLR8Zxvoa4_UHaAJC4YBrUaJdAzsy7YxbidruUYqpykh6V6o8SPLDTiUVzgdhqDVt5PL_r592Sc-G9qRk1nS0Vw94PM5hqFPvSsJ-e4AX22IHtAzD63JZK-RHP5JqIZna_FHZuVAnUtjZ5LDX69w"/>
+</div>
+<span class="text-xs font-medium text-on-surface-variant">+5 listening</span>
+</div>
+<span class="text-[11px] text-primary/90 font-medium flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">graphic_eq</span>
+        Synced together
+      </span>
+</div>
+</section>
+<section class="relative overflow-hidden rounded-xl bg-surface/75 backdrop-blur-2xl p-4 shadow-[0_8px_32px_rgba(0,0,0,0.28)]">
+<div class="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-tertiary/10 pointer-events-none"></div>
+<div class="relative flex items-center gap-4">
+<div class="relative w-20 h-20 shrink-0 rounded-xl overflow-hidden shadow-lg">
+<img alt="Midnight Echoes album art" class="w-full h-full object-cover" data-alt="Futuristic synthwave album cover art featuring a glowing glacier blue horizon over dark crystalline water, soft lavender mist, minimalist geometric sun, deep navy night sky, ethereal glassmorphism aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8HlyYX7sKO39UTiwGTR4gcTpqGTdBOVHiHsZUliXxYttfKalcE1J5wPzKKu97C9_bizNwkTVD1X5zWj08BpYSmbJ9bE42nDeKTwCVZAB4L4YDB66_3IefpjTrtZzts3yWPv2il3BbbBEzjTIoYhd-RPi98x63HRWtxayid8DlglIY0rSJtlZWwgHGPBiQ_R4oPvGfNsSPKRVtQ9M-MU_euvqw-vmzEKphOboLR04"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background/50 to-transparent"></div>
+</div>
+<div class="min-w-0 flex-1">
+<span class="text-[10px] font-label font-semibold uppercase tracking-wider text-primary">Now Playing</span>
+<h2 class="text-base font-headline font-semibold text-on-surface truncate mt-0.5">Midnight Echoes</h2>
+<p class="text-xs text-on-surface-variant truncate">Hyte Collective</p>
+<div class="mt-3">
+<div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+<div class="h-full w-2/3 rounded-full bg-gradient-to-r from-primary to-tertiary"></div>
+</div>
+<div class="flex justify-between text-[10px] text-on-surface-variant mt-1">
+<span>2:14</span>
+<span>3:28</span>
+</div>
+</div>
+</div>
+</div>
+<div class="relative mt-4 flex items-center justify-between gap-2">
+<button class="vibe-btn flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-surface-container/70 hover:bg-surface-container-high text-xs font-medium text-on-surface transition-all active:scale-95" data-count="14" type="button">
+<span class="text-sm">🔥</span>
+<span class="vibe-count text-on-surface-variant">14</span>
+</button>
+<button class="vibe-btn flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-surface-container/70 hover:bg-surface-container-high text-xs font-medium text-on-surface transition-all active:scale-95" data-count="23" type="button">
+<span class="text-sm">❤️</span>
+<span class="vibe-count text-on-surface-variant">23</span>
+</button>
+<button class="vibe-btn flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-surface-container/70 hover:bg-surface-container-high text-xs font-medium text-on-surface transition-all active:scale-95" data-count="9" type="button">
+<span class="text-sm">🎧</span>
+<span class="vibe-count text-on-surface-variant">9</span>
+</button>
+<button class="vibe-btn flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-surface-container/70 hover:bg-surface-container-high text-xs font-medium text-on-surface transition-all active:scale-95" data-count="18" type="button">
+<span class="text-sm">✨</span>
+<span class="vibe-count text-on-surface-variant">18</span>
+</button>
+</div>
+</section>
+<section class="flex flex-col gap-3">
+<div class="flex items-center justify-between px-1">
+<h3 class="text-sm font-headline font-semibold text-on-surface">Up Next Queue</h3>
+<span class="text-xs text-on-surface-variant">3 tracks</span>
+</div>
+<div class="relative flex items-center rounded-xl bg-surface/60 backdrop-blur-xl px-3.5 py-2.5 shadow-sm">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] mr-2.5">search</span>
+<input class="w-full bg-transparent text-sm text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none" id="queueSearchInput" placeholder="Add a song..." type="text"/>
+<button class="shrink-0 ml-2 px-2.5 py-1 rounded-lg bg-primary/15 hover:bg-primary/25 text-primary text-xs font-medium transition-colors" id="addSongBtn" type="button">
+        Add
+      </button>
+</div>
+<div class="flex flex-col gap-2.5" id="queueList">
+<div class="flex items-center justify-between gap-3 rounded-xl bg-surface/60 backdrop-blur-xl p-3 shadow-sm">
+<div class="flex items-center gap-3 min-w-0">
+<img alt="Neon Drift" class="w-11 h-11 rounded-lg object-cover shrink-0" data-alt="Abstract neon blue and silver light trails curving through a dark midnight cityscape, sleek electronic music single cover art." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYXMawylbZfMhiqOAtvu-duDQS-vfosrl1B3O6OMH--bufsD59ZRLykDV0bxx7RG4A1s_OC7t0RlqyH_I0kMlIYGUIrT5igLjgT8QOkBNU2pWtw-sv80HosMihQiuHkM7dVGVOw58meViuYZT3vGdcXgyMt5Fewp4mL9agylGbrfLSB0sejZv65GAllMwSYjSGswehCqxy8spBuP0866lvge8shjs3hCFvYGZjRkw"/>
+<div class="min-w-0">
+<p class="text-sm font-medium text-on-surface truncate">Neon Drift</p>
+<p class="text-xs text-on-surface-variant truncate">Kairo • 3:42</p>
+</div>
+</div>
+<button class="upvote-btn shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface-container-high/80 hover:bg-primary/20 text-on-surface-variant hover:text-primary text-xs font-medium transition-all active:scale-95" data-votes="12" type="button">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+<span class="vote-count">12</span>
+</button>
+</div>
+<div class="flex items-center justify-between gap-3 rounded-xl bg-surface/60 backdrop-blur-xl p-3 shadow-sm">
+<div class="flex items-center gap-3 min-w-0">
+<img alt="Velvet Static" class="w-11 h-11 rounded-lg object-cover shrink-0" data-alt="Minimalist frosted glass prism refracting soft lavender and ice-blue light against a deep navy background, ambient electronic album cover." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMuuuJVUib31T1FNXkC2FrvZns6XPSvHMoKe6jPzjhZMO60NK9Enjh4HQAzrJPy9_B26y8M89XAbJRaoZxTaMPI8ecFRMcn-17zZ8mBKQYTQO6Dl5GN8ZdargrGxOVuFmhoOxLm2mu85q_-yo4-YDw43aO64e0Y1lrA9uzXdvra0h7o-VGVow0F6WZPMsqG7ber5FY04cIxxJs0wGBgtP4hEDDBAx9VGW6B2Qtny4"/>
+<div class="min-w-0">
+<p class="text-sm font-medium text-on-surface truncate">Velvet Static</p>
+<p class="text-xs text-on-surface-variant truncate">Mira Sol • 4:05</p>
+</div>
+</div>
+<button class="upvote-btn shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface-container-high/80 hover:bg-primary/20 text-on-surface-variant hover:text-primary text-xs font-medium transition-all active:scale-95" data-votes="8" type="button">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+<span class="vote-count">8</span>
+</button>
+</div>
+<div class="flex items-center justify-between gap-3 rounded-xl bg-surface/60 backdrop-blur-xl p-3 shadow-sm">
+<div class="flex items-center gap-3 min-w-0">
+<img alt="Subzero Pulse" class="w-11 h-11 rounded-lg object-cover shrink-0" data-alt="Crystalline ice formation glowing with electric cyan bioluminescence in a dark arctic cavern, deep bass electronic music artwork." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXvGDnRUi0IA54xigIUegTyXhOKkgxSkljmjIDqZCTlu8sQzvHyxQpTT3SvnwpM49EQvsLfam2_PqP_22aKkWhwe2DmuY_pt-ES4B8vTdx6SKazFH3b8wJbiS5iqtdQg1DcpWnxTpRqkxMyL6fBIK3Ii4oIS0T68GfgUsOfUJWP0JGh5bz7ylNjJyTD920qPDGf738iMFyyoZDQrHYqxYiGNtdFwJ4rWHf22qAVcw"/>
+<div class="min-w-0">
+<p class="text-sm font-medium text-on-surface truncate">Subzero Pulse</p>
+<p class="text-xs text-on-surface-variant truncate">Vex &amp; Tide • 3:19</p>
+</div>
+</div>
+<button class="upvote-btn shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface-container-high/80 hover:bg-primary/20 text-on-surface-variant hover:text-primary text-xs font-medium transition-all active:scale-95" data-votes="5" type="button">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+<span class="vote-count">5</span>
+</button>
+</div>
+</div>
+</section>
+<div class="fixed bottom-16 left-0 right-0 z-40 px-4 pb-2 pointer-events-none">
+<div class="pointer-events-auto flex items-center justify-between gap-3 rounded-xl bg-surface-container-high/85 backdrop-blur-2xl px-3.5 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.4)]">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-9 h-9 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[20px]">music_note</span>
+</div>
+<div class="min-w-0">
+<p class="text-xs font-semibold text-on-surface truncate">Midnight Echoes</p>
+<p class="text-[11px] text-on-surface-variant truncate">Hyte Collective</p>
+</div>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button aria-label="Play or pause" class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm active:scale-95 transition-transform" id="miniPlayBtn" type="button">
+<span class="material-symbols-outlined text-[20px]" id="miniPlayIcon" style="font-variation-settings: 'FILL' 1;">pause</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (() => {
+    const copyBtn = document.getElementById('copyInviteBtn');
+    const copyText = document.getElementById('copyInviteText');
+    const copyIcon = document.getElementById('copyInviteIcon');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        copyText.textContent = 'Copied!';
+        copyIcon.textContent = 'check';
+        setTimeout(() => {
+          copyText.textContent = 'Copy Invite';
+          copyIcon.textContent = 'link';
+        }, 1800);
+      });
+    }
+
+    document.querySelectorAll('.vibe-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const countEl = btn.querySelector('.vibe-count');
+        const active = btn.dataset.active === 'true';
+        let count = parseInt(btn.dataset.count, 10);
+        if (active) {
+          count -= 1;
+          btn.dataset.active = 'false';
+          btn.classList.remove('bg-primary/20', 'text-primary');
+        } else {
+          count += 1;
+          btn.dataset.active = 'true';
+          btn.classList.add('bg-primary/20', 'text-primary');
+        }
+        btn.dataset.count = count;
+        countEl.textContent = count;
+      });
+    });
+
+    document.querySelectorAll('.upvote-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const countEl = btn.querySelector('.vote-count');
+        const active = btn.dataset.active === 'true';
+        let votes = parseInt(btn.dataset.votes, 10);
+        if (active) {
+          votes -= 1;
+          btn.dataset.active = 'false';
+          btn.classList.remove('bg-primary/20', 'text-primary');
+          btn.classList.add('text-on-surface-variant');
+        } else {
+          votes += 1;
+          btn.dataset.active = 'true';
+          btn.classList.add('bg-primary/20', 'text-primary');
+          btn.classList.remove('text-on-surface-variant');
+        }
+        btn.dataset.votes = votes;
+        countEl.textContent = votes;
+      });
+    });
+
+    const miniPlayBtn = document.getElementById('miniPlayBtn');
+    const miniPlayIcon = document.getElementById('miniPlayIcon');
+    if (miniPlayBtn) {
+      miniPlayBtn.addEventListener('click', () => {
+        const isPlaying = miniPlayIcon.textContent.trim() === 'pause';
+        miniPlayIcon.textContent = isPlaying ? 'play_arrow' : 'pause';
+      });
+    }
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/75 backdrop-blur-2xl shadow-[0_-1px_12px_rgba(0,0,0,0.08)]" data-active-classes="text-primary font-semibold"><div class="flex justify-around items-center h-16 px-2"><a class="flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] px-3 py-1.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="home" href="#"><span class="material-symbols-outlined text-[22px]">home</span><span class="text-[11px] font-label">Home</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] px-3 py-1.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="search" href="#"><span class="material-symbols-outlined text-[22px]">search</span><span class="text-[11px] font-label">Search</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] px-3 py-1.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="library" href="#"><span class="material-symbols-outlined text-[22px]">library_music</span><span class="text-[11px] font-label">Library</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] px-3 py-1.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-[22px]">settings</span><span class="text-[11px] font-label">Settings</span></a></div></nav></body></html>

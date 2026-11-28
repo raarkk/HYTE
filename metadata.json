@@ -1,0 +1,6 @@
+{
+  "name": "Hyte Music",
+  "description": "High-fidelity ambient music player, real-time karaoke lyrics sync studio, collaborative listening share rooms, and artist library.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

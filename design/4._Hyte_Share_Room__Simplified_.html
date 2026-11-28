@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary-fixed-dim":"#7dd3fc","surface-container-high":"#1a2438","on-secondary-fixed-variant":"#2a4a5e","tertiary-fixed":"#e8d0ff","primary-container":"#0e4d6e","secondary-fixed":"#c0d8e8","secondary":"#88b4cc","on-primary-fixed-variant":"#004d73","surface-container":"#141c2e","on-error":"#1a0000","secondary-fixed-dim":"#88b4cc","surface":"#0f1524","on-surface":"#e0e8f0","inverse-on-surface":"#0a0e1a","on-error-container":"#ffb3b3","on-surface-variant":"#a0b4c4","on-background":"#e0e8f0","inverse-surface":"#e0e8f0","on-tertiary-fixed-variant":"#4d2a73","inverse-primary":"#0a4c6e","outline-variant":"#2a3a48","surface-tint":"#7dd3fc","on-secondary-container":"#c0d8e8","primary":"#7dd3fc","secondary-container":"#1a3a4e","tertiary":"#c8a0f0","surface-container-lowest":"#0a0e1a","surface-bright":"#1a2438","surface-variant":"#1a2438","background":"#0a0e1a","error-container":"#3d1414","on-primary-fixed":"#001f2e","on-tertiary":"#1a002e","on-tertiary-fixed":"#1a002e","surface-dim":"#0f1524","surface-container-low":"#111828","on-secondary":"#001f2e","on-tertiary-container":"#e8d0ff","outline":"#4a6070","surface-container-highest":"#202c42","on-primary":"#001f2e","on-primary-container":"#c8eaff","primary-fixed":"#c8eaff","tertiary-container":"#3d2060","tertiary-fixed-dim":"#c8a0f0","on-secondary-fixed":"#0d1f2b","error":"#ff6b6b"},borderRadius:{DEFAULT:"0.5rem",lg:"1rem",xl:"1.5rem",full:"9999px"},spacing:{},fontFamily:{headline:["Inter"],display:["Inter"],body:["Inter"],label:["Inter"]},fontSize:{}}}}</script></head><body class="bg-background font-body text-on-surface min-h-screen selection:bg-primary/20 selection:text-primary"><header class="fixed top-0 left-0 right-0 z-50 bg-surface/75 backdrop-blur-xl border-b border-primary/10 shadow-[0_4px_20px_rgba(0,0,0,0.4)]"><div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-6"><div class="flex items-center gap-8"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-xl bg-primary-container/60 border border-primary/20 flex items-center justify-center text-primary shadow-[0_0_15px_rgba(125,211,252,0.15)]"><span class="material-symbols-outlined text-[20px]">graphic_eq</span></div><div class="flex flex-col"><span class="font-headline font-semibold text-base tracking-tight text-on-surface">HYTE <span class="text-primary font-normal">MUSIC</span></span></div></div><nav class="hidden md:flex items-center gap-6 h-16" data-active-classes="text-primary border-b-2 border-primary font-medium"><a aria-current="page" class="h-full flex items-center transition-colors text-primary border-b-2 border-primary font-medium" data-path="home" href="#">Home</a><a class="h-full flex items-center text-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="search" href="#">Search</a><a class="h-full flex items-center text-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="library" href="#">Library</a><a class="h-full flex items-center text-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="settings" href="#">Settings</a></nav></div><div class="flex-1 max-w-md hidden sm:block"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant text-[18px] pointer-events-none">search</span><input class="w-full h-9 pl-10 pr-4 rounded-full bg-surface-container/60 border border-outline/30 text-xs text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/40 transition-all" placeholder="Search artists, tracks, or albums..." type="text"/></div></div><div class="flex items-center gap-3.5"><button class="w-9 h-9 rounded-full bg-surface-container-high/40 hover:bg-surface-container-high/80 border border-outline-variant/40 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-all" title="Audio Quality"><span class="material-symbols-outlined text-[19px]">tune</span></button><button class="w-9 h-9 rounded-full bg-surface-container-high/40 hover:bg-surface-container-high/80 border border-outline-variant/40 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-all" title="Notifications"><span class="material-symbols-outlined text-[19px]">notifications</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-[0_0_12px_rgba(125,211,252,0.3)]"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 pb-28 min-h-screen bg-background"><div class="flex flex-col w-full">
+<div class="relative w-full max-w-7xl mx-auto px-6 lg:px-12 py-8 flex flex-col gap-8">
+<!-- Ambient Luminous Underglow Orbs -->
+<div class="absolute top-12 left-1/4 w-96 h-96 rounded-full bg-primary/10 blur-[120px] pointer-events-none -z-10"></div>
+<div class="absolute top-64 right-1/4 w-80 h-80 rounded-full bg-tertiary/10 blur-[100px] pointer-events-none -z-10"></div>
+<!-- Room Header -->
+<div class="w-full rounded-2xl bg-surface-container/60 backdrop-blur-xl p-6 lg:p-7 shadow-[0_8px_32px_rgba(0,0,0,0.35)] flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-tertiary/5 pointer-events-none"></div>
+<!-- Left: Room Meta & Host -->
+<div class="flex flex-col gap-2.5 relative z-10">
+<div class="flex items-center gap-3 flex-wrap">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high/80 text-xs font-medium text-primary shadow-sm">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_rgba(125,211,252,0.8)]"></span>
+            LIVE SESSION
+          </span>
+<span class="text-xs font-mono text-on-surface-variant tracking-wider uppercase">Room #892-ARC</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-tertiary-container/50 text-tertiary text-xs font-medium">
+<span class="material-symbols-outlined text-[14px]">local_fire_department</span>
+            Trending Ambient
+          </span>
+</div>
+<div class="flex items-center gap-3">
+<h1 class="text-2xl lg:text-3xl font-headline font-semibold text-on-surface tracking-tight">Late Night Synth &amp; Ambient</h1>
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container/70 text-on-primary-container text-xs font-medium shadow-sm">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<span>Maya (Host)</span>
+</div>
+</div>
+<p class="text-xs text-on-surface-variant flex items-center gap-2">
+<span>Curated lo-fi textures, midnight modular synths &amp; arctic dreamscapes.</span>
+<span class="w-1 h-1 rounded-full bg-outline"></span>
+<span>44.1kHz Lossless Synced</span>
+</p>
+</div>
+<!-- Right: Friends Presence & Quick Actions -->
+<div class="flex items-center gap-5 flex-wrap md:flex-nowrap relative z-10">
+<div class="flex items-center -space-x-2.5 hover:space-x-1 transition-all duration-300">
+<div class="relative group cursor-pointer">
+<img class="w-10 h-10 rounded-full object-cover shadow-md" data-alt="Warm studio portrait of female music producer Maya wearing minimal silver headphones with cool blue ambient rim lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYUmJrx0b13qa5EFoXIHG135r9BUeDDM0yF4tgHSTSHNJIb6-sIqhIeYH3tDTVnBSigASvRimFedd9saZdR_OQ1669LoeQ93uXNoq0ONZmZaqdIkN2K8ZvuXnXP5RfdPAx3HmYIx3XcKXp_tVP19qSEfUseZ1ZYCpURkeduAzMHMZFIg2L0ecaY2PoU3IRR1ewk6aW4r870-zB8vm8W_a8UY6Mezctp4FGeH6jkRU"/>
+<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-primary shadow-[0_0_6px_rgba(125,211,252,0.9)]"></span>
+</div>
+<div class="relative group cursor-pointer">
+<img class="w-10 h-10 rounded-full object-cover shadow-md" data-alt="Portrait of young creative man Liam smiling in dark room illuminated by ice blue laptop screen glow" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBsWJ8otGcAaQ9Xg5ootRYD0C56LupRU01pMydZi_xspU4sd01Sufy4X-XaIQpEp51f43DXuIEVxTpJogIW5jcCjD81KPyz6azDDGq_kpzVygar1oHvMkg5t8ugrhC_UQn4LpY3KTjvHB8BKrPBqe7FesYu7r-aLnhL5D2jYpL76gdj58HEM3g5gOjvA1Oq_sdYbQy_lHgfntdDQpDUQRKDLcL7LRRKJ0NZRAgAzhY"/>
+<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-primary"></span>
+</div>
+<div class="relative group cursor-pointer">
+<img class="w-10 h-10 rounded-full object-cover shadow-md" data-alt="Candid portrait of girl Elena with soft purple neon lighting listening to music" src="https://lh3.googleusercontent.com/aida-public/AB6AXuALSsxWKelrBsbKylhXIZG13pmUvxSithhQE_o5LPJ9bcgnNkN-CUCHAbLVMSZ62NZPGbcF7SWQjeDMKL43Pnbz5u4a-cr5lXB4UrU4rcASYnPu227SoFBUqzEPlFnZG6Y4QNY4Jie0vG6cz2uEcArLE6DVIpvm9QH7mDiw2AWDDfJ6zVyBTguGvvJsH0FWd_cug3BSvGqpo2ko0Ufbr_J78mJFpnEcG1d4Q3RqJUo"/>
+<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-primary"></span>
+</div>
+<div class="relative group cursor-pointer">
+<img class="w-10 h-10 rounded-full object-cover shadow-md" data-alt="Portrait of sound designer Kai wearing knit beanie with deep violet ambient studio light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCK5mkkj7nJUv-iSevooh4M5b-Tx7RL0U3CsksmUAmSBtjhCo_hOi_b_-li0Oy5sJ37H0k7BEAtMux3_3Tr99s8wUM22QFF--JYE1iJECVK5_GB6WkHlctczb6cJEGDUsL5EHp8njE5r1x_rX81E3CRUrdaxbOpzmVIcf6_FlWGwAMJQPY_85-aT4MQ_CP3kBXUQqqo6MaxZu2LY_nTaztv3017v5Hd3HxE0unaVTs"/>
+<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-primary"></span>
+</div>
+<div class="w-10 h-10 rounded-full bg-surface-container-high/90 text-on-surface-variant flex items-center justify-center text-xs font-mono font-medium shadow-md">
+            +5
+          </div>
+</div>
+<div class="h-8 w-px bg-surface-container-highest hidden sm:block"></div>
+<button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-primary text-on-primary font-medium text-xs hover:bg-primary-fixed hover:scale-102 active:scale-98 transition-all shadow-[0_0_20px_rgba(125,211,252,0.3)]" id="copyInviteBtn" onclick="copyInviteLink()">
+<span class="material-symbols-outlined text-[16px]">link</span>
+<span id="copyInviteText">Invite Friends</span>
+</button>
+</div>
+</div>
+<!-- Main Grid: Listening Deck + Queue + Soft Feed -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Center / Left: Now Playing Listening Deck & Collaborative Queue (8 Cols) -->
+<div class="lg:col-span-8 flex flex-col gap-8">
+<!-- Active Listening Deck -->
+<div class="rounded-3xl bg-surface-container/70 backdrop-blur-2xl p-7 lg:p-8 shadow-[0_12px_40px_rgba(0,0,0,0.45)] relative overflow-hidden flex flex-col gap-6">
+<div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-primary/15 blur-3xl pointer-events-none"></div>
+<!-- Synced Status Indicator Bar -->
+<div class="flex items-center justify-between pb-1">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high/60 backdrop-blur-md">
+<span class="material-symbols-outlined text-primary text-[17px] animate-pulse">sensors</span>
+<span class="text-xs font-medium text-on-surface">Listening in sync with 4 friends</span>
+</div>
+<div class="flex items-center gap-1.5 text-[11px] font-mono text-secondary">
+<span class="material-symbols-outlined text-[15px]">graphic_eq</span>
+<span>Host Clock Locked</span>
+</div>
+</div>
+<!-- Hero Track Presenter -->
+<div class="flex flex-col sm:flex-row items-center gap-7">
+<!-- Album Art with Halo Glow -->
+<div class="relative w-44 h-44 sm:w-48 sm:h-48 flex-shrink-0 group">
+<div class="absolute inset-0 rounded-2xl bg-primary/20 blur-xl scale-95 group-hover:scale-105 transition-transform duration-500"></div>
+<img class="w-full h-full object-cover rounded-2xl relative z-10 shadow-2xl" data-alt="Stunning cinematic album artwork depicting an arctic fjord bathed in midnight cyan aurora borealis and reflective crystalline waters" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCn4ER9lLgZWE165frU_lzxypnSlv3rz6stPlEuUmziZg2ShzLA1zaQWMHZPIsr9A2XC-bPeWjeXJZjKXcHlov7OYhC0R4asnWJ_YZiJpqMVtIocWQGfAWRMkk0wwoV6779QviqWp2dxKrtlfp9NnajRfeYycAW_zYMo5si_Srn1gEWSnO8-HNwhgEtcUFEeXh5NC0mcNM7N_QraJIxGIVOjEeyFbiWuyglb1B0HwY"/>
+<div class="absolute bottom-3 right-3 z-20 w-8 h-8 rounded-full bg-surface/80 backdrop-blur-md flex items-center justify-center text-primary shadow-md">
+<span class="material-symbols-outlined text-[18px]">equalizer</span>
+</div>
+</div>
+<!-- Track Metadata & Realtime Sync Visualizer -->
+<div class="flex-1 flex flex-col justify-between w-full">
+<div class="flex flex-col gap-1 text-center sm:text-left">
+<div class="inline-flex items-center justify-center sm:justify-start gap-2">
+<span class="px-2 py-0.5 rounded text-[10px] tracking-wider uppercase font-mono bg-primary-container/80 text-primary-fixed">Now Playing</span>
+<span class="text-xs text-on-surface-variant font-mono">24-bit • 96kHz</span>
+</div>
+<h2 class="text-2xl font-headline font-bold text-on-surface tracking-tight mt-1">Glacier Horizon (Original Mix)</h2>
+<p class="text-sm font-medium text-secondary">Subzero Resonance • <span class="text-on-surface-variant font-normal">Polar Drift LP</span></p>
+<p class="text-xs text-on-surface-variant/80 mt-0.5">Queued by <span class="text-on-surface font-medium">Maya</span> 3 mins ago</p>
+</div>
+<!-- Inline Waveform Audio Visualizer Representation -->
+<div class="mt-4 pt-4 flex flex-col gap-2">
+<div class="flex items-end justify-between gap-1 h-9 px-1">
+<!-- Generated dynamic equalizer bars -->
+<div class="w-1 bg-primary/40 rounded-full h-3 animate-pulse"></div>
+<div class="w-1 bg-primary/60 rounded-full h-5"></div>
+<div class="w-1 bg-primary rounded-full h-7 animate-bounce"></div>
+<div class="w-1 bg-primary/80 rounded-full h-8"></div>
+<div class="w-1 bg-primary rounded-full h-4"></div>
+<div class="w-1 bg-secondary rounded-full h-6 animate-pulse"></div>
+<div class="w-1 bg-primary/70 rounded-full h-9"></div>
+<div class="w-1 bg-primary rounded-full h-5"></div>
+<div class="w-1 bg-primary/90 rounded-full h-7"></div>
+<div class="w-1 bg-secondary-fixed rounded-full h-3"></div>
+<div class="w-1 bg-primary rounded-full h-8 animate-pulse"></div>
+<div class="w-1 bg-primary/80 rounded-full h-6"></div>
+<div class="w-1 bg-primary rounded-full h-4"></div>
+<div class="w-1 bg-primary/60 rounded-full h-7"></div>
+<div class="w-1 bg-secondary rounded-full h-5"></div>
+<div class="w-1 bg-primary rounded-full h-9 animate-pulse"></div>
+<div class="w-1 bg-primary/70 rounded-full h-6"></div>
+<div class="w-1 bg-primary rounded-full h-4"></div>
+<div class="w-1 bg-primary/50 rounded-full h-2"></div>
+</div>
+<div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant">
+<span>02:14</span>
+<div class="flex items-center gap-1.5 text-primary">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="text-[10px] tracking-wide uppercase font-sans font-medium">In Sync</span>
+</div>
+<span>04:36</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive One-Click Live Reactions -->
+<div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 bg-surface-container-high/30 rounded-2xl p-4">
+<span class="text-xs font-medium text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-tertiary">flare</span>
+              Express your vibe in the room:
+            </span>
+<div class="flex items-center gap-2.5">
+<button class="reaction-btn group px-3.5 py-1.5 rounded-full bg-surface-container/80 hover:bg-surface-container-highest transition-all duration-200 flex items-center gap-1.5 shadow-sm active:scale-90" onclick="triggerReaction('fire', event)">
+<span class="text-base group-hover:scale-125 transition-transform">🔥</span>
+<span class="text-xs font-mono font-medium text-on-surface group-hover:text-primary reaction-count" data-type="fire">18</span>
+</button>
+<button class="reaction-btn group px-3.5 py-1.5 rounded-full bg-surface-container/80 hover:bg-surface-container-highest transition-all duration-200 flex items-center gap-1.5 shadow-sm active:scale-90" onclick="triggerReaction('heart', event)">
+<span class="text-base group-hover:scale-125 transition-transform">💙</span>
+<span class="text-xs font-mono font-medium text-on-surface group-hover:text-primary reaction-count" data-type="heart">24</span>
+</button>
+<button class="reaction-btn group px-3.5 py-1.5 rounded-full bg-surface-container/80 hover:bg-surface-container-highest transition-all duration-200 flex items-center gap-1.5 shadow-sm active:scale-90" onclick="triggerReaction('headphones', event)">
+<span class="text-base group-hover:scale-125 transition-transform">🎧</span>
+<span class="text-xs font-mono font-medium text-on-surface group-hover:text-primary reaction-count" data-type="headphones">9</span>
+</button>
+<button class="reaction-btn group px-3.5 py-1.5 rounded-full bg-surface-container/80 hover:bg-surface-container-highest transition-all duration-200 flex items-center gap-1.5 shadow-sm active:scale-90" onclick="triggerReaction('sparkles', event)">
+<span class="text-base group-hover:scale-125 transition-transform">✨</span>
+<span class="text-xs font-mono font-medium text-on-surface group-hover:text-primary reaction-count" data-type="sparkles">31</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Simplified Collaborative Queue Section -->
+<div class="rounded-3xl bg-surface-container/60 backdrop-blur-xl p-7 shadow-[0_8px_32px_rgba(0,0,0,0.35)] flex flex-col gap-6">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="w-8 h-8 rounded-lg bg-primary-container/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">playlist_play</span>
+</span>
+<div>
+<h3 class="text-base font-headline font-semibold text-on-surface">Collaborative Queue</h3>
+<p class="text-xs text-on-surface-variant">Top upvoted track automatically streams next</p>
+</div>
+</div>
+<span class="text-xs font-mono px-2.5 py-1 rounded-full bg-surface-container-high text-secondary">3 Tracks Pending</span>
+</div>
+<!-- Search / Add Track Input Bar -->
+<form class="w-full flex items-center gap-3" onsubmit="handleQueueAdd(event)">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none">library_music</span>
+<input class="w-full h-11 pl-10 pr-4 rounded-xl bg-surface-container-high/60 placeholder:text-on-surface-variant/60 text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-primary shadow-inner transition-all" id="queueInput" placeholder="Add a song to queue or paste track link..." type="text"/>
+</div>
+<button class="h-11 px-5 rounded-xl bg-primary text-on-primary font-medium text-xs flex items-center gap-1.5 shadow-[0_0_16px_rgba(125,211,252,0.25)] hover:bg-primary-fixed hover:scale-102 active:scale-98 transition-all flex-shrink-0" type="submit">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Add Song</span>
+</button>
+</form>
+<!-- Upvote Queue List -->
+<div class="flex flex-col gap-3" id="queueList">
+<!-- Item #1 (Leading Vote) -->
+<div class="w-full rounded-2xl bg-surface-container-high/50 hover:bg-surface-container-high/80 p-3.5 sm:p-4 flex items-center justify-between gap-4 transition-all duration-200 group shadow-sm">
+<div class="flex items-center gap-3.5 min-w-0">
+<span class="text-sm font-mono font-bold text-primary w-5 text-center flex-shrink-0">#1</span>
+<div class="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 shadow-md">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform" data-alt="Stylized neon cyberpunk synthwave artwork of a lonely highway winding through icy blue foggy mountains" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAuL9gPf799ZRfLncdin26baCmyXZNWASKkxx-GtB6CCXtBTL9WpD5cC3YipObJ1bcVYwmhpNCrdS5K6oNk88N92ZmbkiXrnApQkPeLOdDuoD2gX_3NN1D-rf0OUxWyxIbP_z9F2bnBdEkcZBdAd-Dj2s4hmXIUezEvuS7MHrOVEYOZ9d2PbnauRzfUDyTtHryZg0IREGf58PC9j3U_nAT0oW_nSNi9JokBCOQ93VQ"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="text-sm font-semibold text-on-surface truncate">Neon Driftway (VIP Re-edit)</span>
+<span class="text-xs text-on-surface-variant truncate">Astral Mechanics • 05:12</span>
+</div>
+</div>
+<div class="flex items-center gap-3.5 flex-shrink-0">
+<div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-surface-container-low/70">
+<img class="w-4 h-4 rounded-full object-cover" data-alt="Avatar portrait of listener Elena smiling casually" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7JRjMvbvTZFFHSHrfIJNMzCEqSJvjj7_RIXu-PAcwSpBcT2Ml73XOzTxiJc9GW23K9xeSBkDFu5y1QcgaSQNctfW5itTa1_lFQLcuX9fcQhkyw85x7MMjcQSXhE5ib_6oisGASRmumQV8urTLfmuY71tj92AiWtLLptIsJrGr036vN7qut_mxpmLor5-EwbObpjVHybq9Zt0LVNFem0Ox6ZdD2lsBVUtdmHv5pHc"/>
+<span class="text-[11px] text-on-surface-variant">Elena</span>
+</div>
+<!-- Upvote Action Button -->
+<button class="upvote-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-container/40 hover:bg-primary text-primary hover:text-on-primary font-mono text-xs font-semibold transition-all shadow-sm" onclick="toggleUpvote(this, 14)">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+<span class="vote-count">14</span>
+</button>
+</div>
+</div>
+<!-- Item #2 -->
+<div class="w-full rounded-2xl bg-surface-container-high/40 hover:bg-surface-container-high/70 p-3.5 sm:p-4 flex items-center justify-between gap-4 transition-all duration-200 group shadow-sm">
+<div class="flex items-center gap-3.5 min-w-0">
+<span class="text-sm font-mono font-medium text-on-surface-variant w-5 text-center flex-shrink-0">#2</span>
+<div class="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 shadow-md">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform" data-alt="Album cover with abstract floating iridescent liquid chrome drops on a dark navy velvet background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVtnNGpQhfl5PlEGOZvEWqQ1IeWfgFnoyJkSwpZOVwGEzza5zRIyD7kOBJM81udy2saqFrkCOxidkirMt9evkpGQuRfpaMS1mfMJz6mFS7AgPyHG4qmzICLjG6GZQnvNsu2gGKpE8aU4brgMOxg3Jmhz0wDrsTM4uEoui5en-EufaVHeBU8Fxn74zA5cybQt7-kDfMoo71urRanobixMB28b2-ycwDWFgt2ZdREPM"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="text-sm font-semibold text-on-surface truncate">Liquid Moon Echoes</span>
+<span class="text-xs text-on-surface-variant truncate">Caelum • 03:48</span>
+</div>
+</div>
+<div class="flex items-center gap-3.5 flex-shrink-0">
+<div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-surface-container-low/70">
+<img class="w-4 h-4 rounded-full object-cover" data-alt="Young man Liam avatar wearing dark headphones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbgrCMkW4LLwpsGSSdxkdyjWPG_XjHiEWUzxLFyKONm14kXQ5B7xYAxNA_l63m035DdM53EsPV4270HZsV_R_S_PAgCzHyArhKWaDdillQJW2nqmriVHnQ4nIfdNBBt2GNgwrmVfWFhkQcQK3VFlAvK1y636QE4WsgMZ7epGJyXsnM8M2-qGAY_v2VgOT_XOGWDtVNIqeFbI27lkkpW-1liTwxVrDQZs19qYZSrPI"/>
+<span class="text-[11px] text-on-surface-variant">Liam</span>
+</div>
+<button class="upvote-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-highest/60 hover:bg-primary text-on-surface-variant hover:text-on-primary font-mono text-xs font-semibold transition-all shadow-sm" onclick="toggleUpvote(this, 8)">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+<span class="vote-count">8</span>
+</button>
+</div>
+</div>
+<!-- Item #3 -->
+<div class="w-full rounded-2xl bg-surface-container-high/40 hover:bg-surface-container-high/70 p-3.5 sm:p-4 flex items-center justify-between gap-4 transition-all duration-200 group shadow-sm">
+<div class="flex items-center gap-3.5 min-w-0">
+<span class="text-sm font-mono font-medium text-on-surface-variant w-5 text-center flex-shrink-0">#3</span>
+<div class="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 shadow-md">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform" data-alt="Minimalist ambient music album art with glowing frosted glass cubes suspended in an empty cobalt void" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD98Gb-7xbGMVLmkPw0cUGF_QWZ3ZOlA01LWcHq4xG36SwjzdsPNZvpAmeJuhdJSLhnAP9-XA4BvQ0EF-6hTKl-8c8v0HFjuWXsmZPxTZVyIkQu-skaMnya6FEJYxp09qkNy7wqXJD9LgZkMquH8IL4UM2xgcrITsRqRaGWm-rpkeIw1V007PsbbzU24eh6mTY6peRxWcxCT-_v_igqxSQPN14V3U5-6RLLVcPi4kc"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="text-sm font-semibold text-on-surface truncate">Sub-Zero Pulse (Deep Mix)</span>
+<span class="text-xs text-on-surface-variant truncate">Arctic Waves • 06:04</span>
+</div>
+</div>
+<div class="flex items-center gap-3.5 flex-shrink-0">
+<div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-surface-container-low/70">
+<img class="w-4 h-4 rounded-full object-cover" data-alt="Sound designer Kai avatar portrait" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBda8R2E7NQh6VDA_ORyPKRy8J1fdR_EV0LbZJW7AQStaprOsznWkl4jsk8rPEQvA0sKfozbCBF7Ic2xaL5ThSsBbwrnS1hKe7ES-eYTEOixJdFa-EO0pAg1NdLX5D2QcZgIvOcVZ5PuEM0psd4RHD6dwb41h-GQUJS5YLni7ZUD9-wylF0PBFPoqLZrLlBhWwCbngehSoJtYL9qVhCHYW7EXY6zIG0VJn-aZjKYuU"/>
+<span class="text-[11px] text-on-surface-variant">Kai</span>
+</div>
+<button class="upvote-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-highest/60 hover:bg-primary text-on-surface-variant hover:text-on-primary font-mono text-xs font-semibold transition-all shadow-sm" onclick="toggleUpvote(this, 5)">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+<span class="vote-count">5</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right: Minimalist Live Activity Sidebar (4 Cols) -->
+<div class="lg:col-span-4 flex flex-col gap-6">
+<!-- Live Activity Card -->
+<div class="rounded-3xl bg-surface-container/60 backdrop-blur-xl p-6 shadow-[0_8px_32px_rgba(0,0,0,0.35)] flex flex-col gap-5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary animate-pulse shadow-[0_0_8px_rgba(200,160,240,0.8)]"></span>
+<h3 class="text-sm font-headline font-semibold text-on-surface">Room Hangout</h3>
+</div>
+<span class="text-[11px] font-mono text-on-surface-variant">Realtime</span>
+</div>
+<!-- Activity List Feed -->
+<div class="flex flex-col gap-3.5 overflow-hidden" id="activityFeed">
+<!-- Activity 1 -->
+<div class="flex items-start gap-3 p-2.5 rounded-xl bg-surface-container-high/40 hover:bg-surface-container-high/60 transition-colors">
+<div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[16px]">thumb_up</span>
+</div>
+<div class="flex flex-col min-w-0">
+<p class="text-xs text-on-surface">
+<span class="font-semibold text-primary">Elena</span> upvoted <span class="font-medium text-secondary">Neon Driftway</span>
+</p>
+<span class="text-[10px] text-on-surface-variant/70 font-mono mt-0.5">Just now</span>
+</div>
+</div>
+<!-- Activity 2 -->
+<div class="flex items-start gap-3 p-2.5 rounded-xl bg-surface-container-high/30 hover:bg-surface-container-high/50 transition-colors">
+<div class="w-8 h-8 rounded-full bg-tertiary/20 flex items-center justify-center text-tertiary flex-shrink-0">
+<span class="material-symbols-outlined text-[16px]">login</span>
+</div>
+<div class="flex flex-col min-w-0">
+<p class="text-xs text-on-surface">
+<span class="font-semibold text-tertiary">Liam</span> hopped into the room
+                </p>
+<span class="text-[10px] text-on-surface-variant/70 font-mono mt-0.5">2m ago</span>
+</div>
+</div>
+<!-- Activity 3 -->
+<div class="flex items-start gap-3 p-2.5 rounded-xl bg-surface-container-high/30 hover:bg-surface-container-high/50 transition-colors">
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-secondary flex-shrink-0">
+<span class="text-sm">🔥</span>
+</div>
+<div class="flex flex-col min-w-0">
+<p class="text-xs text-on-surface">
+<span class="font-semibold text-on-surface">Maya</span> dropped reaction to drop transition
+                </p>
+<span class="text-[10px] text-on-surface-variant/70 font-mono mt-0.5">4m ago</span>
+</div>
+</div>
+<!-- Activity 4 -->
+<div class="flex items-start gap-3 p-2.5 rounded-xl bg-surface-container-high/30 hover:bg-surface-container-high/50 transition-colors">
+<div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[16px]">queue_music</span>
+</div>
+<div class="flex flex-col min-w-0">
+<p class="text-xs text-on-surface">
+<span class="font-semibold text-primary">Kai</span> added <span class="font-medium text-secondary">Sub-Zero Pulse</span>
+</p>
+<span class="text-[10px] text-on-surface-variant/70 font-mono mt-0.5">7m ago</span>
+</div>
+</div>
+<!-- Activity 5 -->
+<div class="flex items-start gap-3 p-2.5 rounded-xl bg-surface-container-high/30 hover:bg-surface-container-high/50 transition-colors">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center text-on-surface-variant flex-shrink-0">
+<span class="material-symbols-outlined text-[16px]">sync_alt</span>
+</div>
+<div class="flex flex-col min-w-0">
+<p class="text-xs text-on-surface-variant">
+                  All 5 listeners synced within <span class="font-mono text-primary">12ms</span> buffer
+                </p>
+<span class="text-[10px] text-on-surface-variant/70 font-mono mt-0.5">11m ago</span>
+</div>
+</div>
+</div>
+<!-- Soft Quick Chat Input -->
+<div class="pt-3 border-t border-outline-variant/30 flex items-center gap-2">
+<input class="flex-1 h-9 px-3.5 rounded-full bg-surface-container-high/60 text-xs text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-1 focus:ring-primary/40 transition-all" id="chatInput" onkeydown="handleChatSubmit(event)" placeholder="Say something friendly..." type="text"/>
+<button class="w-9 h-9 rounded-full bg-primary-container text-primary hover:bg-primary hover:text-on-primary flex items-center justify-center transition-all shadow-sm flex-shrink-0" onclick="sendChatMessage()">
+<span class="material-symbols-outlined text-[16px]">send</span>
+</button>
+</div>
+</div>
+<!-- Room Settings & Audio Quality Glance -->
+<div class="rounded-3xl bg-surface-container/50 backdrop-blur-xl p-5 shadow-[0_4px_24px_rgba(0,0,0,0.25)] flex flex-col gap-4">
+<div class="flex items-center justify-between text-xs text-on-surface-variant">
+<span class="font-medium text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">surround_sound</span>
+              Audio Engine
+            </span>
+<span class="px-2 py-0.5 rounded bg-primary-container/40 text-primary font-mono text-[10px]">Hi-Res FLAC</span>
+</div>
+<div class="flex items-center justify-between text-xs text-on-surface-variant">
+<span>Room Privacy</span>
+<span class="text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">lock_open</span>
+              Public with Link
+            </span>
+</div>
+<div class="flex items-center justify-between text-xs text-on-surface-variant">
+<span>DJ Perms</span>
+<span class="text-on-surface font-medium">Free Vote Queue</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Client-side Interactive Script -->
+<script>
+    function copyInviteLink() {
+      const btn = document.getElementById('copyInviteBtn');
+      const text = document.getElementById('copyInviteText');
+      navigator.clipboard?.writeText(window.location.href);
+      text.innerText = 'Link Copied!';
+      btn.classList.add('bg-tertiary', 'text-on-tertiary');
+      btn.classList.remove('bg-primary');
+      setTimeout(() => {
+        text.innerText = 'Invite Friends';
+        btn.classList.remove('bg-tertiary', 'text-on-tertiary');
+        btn.classList.add('bg-primary');
+      }, 2000);
+    }
+
+    function triggerReaction(type, event) {
+      const counter = document.querySelector(`.reaction-count[data-type="${type}"]`);
+      if (counter) {
+        let count = parseInt(counter.innerText, 10);
+        counter.innerText = count + 1;
+      }
+      
+      // Floating reaction bubble micro-interaction
+      const floatEl = document.createElement('span');
+      const emojiMap = { fire: '🔥', heart: '💙', headphones: '🎧', sparkles: '✨' };
+      floatEl.innerText = emojiMap[type] || '✨';
+      floatEl.className = 'fixed pointer-events-none text-2xl transition-all duration-700 ease-out z-50';
+      floatEl.style.left = `${event.clientX}px`;
+      floatEl.style.top = `${event.clientY}px`;
+      document.body.appendChild(floatEl);
+
+      requestAnimationFrame(() => {
+        floatEl.style.transform = `translate(${Math.random() * 40 - 20}px, -60px) scale(1.4)`;
+        floatEl.style.opacity = '0';
+      });
+
+      setTimeout(() => floatEl.remove(), 750);
+    }
+
+    function toggleUpvote(button, initialCount) {
+      const countEl = button.querySelector('.vote-count');
+      const isUpvoted = button.getAttribute('data-upvoted') === 'true';
+      let count = parseInt(countEl.innerText, 10);
+
+      if (isUpvoted) {
+        button.setAttribute('data-upvoted', 'false');
+        countEl.innerText = count - 1;
+        button.classList.remove('bg-primary', 'text-on-primary');
+        button.classList.add('bg-surface-container-highest/60', 'text-on-surface-variant');
+      } else {
+        button.setAttribute('data-upvoted', 'true');
+        countEl.innerText = count + 1;
+        button.classList.add('bg-primary', 'text-on-primary');
+        button.classList.remove('bg-surface-container-highest/60', 'text-on-surface-variant');
+      }
+    }
+
+    function handleQueueAdd(e) {
+      e.preventDefault();
+      const input = document.getElementById('queueInput');
+      const val = input.value.trim();
+      if (!val) return;
+
+      const queueList = document.getElementById('queueList');
+      const newItem = document.createElement('div');
+      newItem.className = 'w-full rounded-2xl bg-surface-container-high/50 hover:bg-surface-container-high/80 p-3.5 sm:p-4 flex items-center justify-between gap-4 transition-all duration-200 group shadow-sm';
+      newItem.innerHTML = `
+        <div class="flex items-center gap-3.5 min-w-0">
+          <span class="text-sm font-mono font-medium text-on-surface-variant w-5 text-center flex-shrink-0">#4</span>
+          <div class="w-12 h-12 rounded-xl bg-primary-container/40 flex items-center justify-center text-primary flex-shrink-0 shadow-md">
+            <span class="material-symbols-outlined text-[20px]">music_note</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="text-sm font-semibold text-on-surface truncate">${val}</span>
+            <span class="text-xs text-on-surface-variant truncate">Guest Request &bull; 04:10</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-3.5 flex-shrink-0">
+          <div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-surface-container-low/70">
+            <span class="w-4 h-4 rounded-full bg-primary/40 text-[9px] flex items-center justify-center text-primary font-bold">You</span>
+            <span class="text-[11px] text-on-surface-variant">You</span>
+          </div>
+          <button onclick="toggleUpvote(this, 1)" class="upvote-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary text-on-primary font-mono text-xs font-semibold transition-all shadow-sm" data-upvoted="true">
+            <span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+            <span class="vote-count">1</span>
+          </button>
+        </div>
+      `;
+      queueList.appendChild(newItem);
+      input.value = '';
+
+      // Log to feed
+      addActivityFeedItem('You', `queued ${val}`);
+    }
+
+    function handleChatSubmit(e) {
+      if (e.key === 'Enter') {
+        sendChatMessage();
+      }
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      addActivityFeedItem('You', `"${text}"`);
+      input.value = '';
+    }
+
+    function addActivityFeedItem(user, message) {
+      const feed = document.getElementById('activityFeed');
+      const item = document.createElement('div');
+      item.className = 'flex items-start gap-3 p-2.5 rounded-xl bg-surface-container-high/40 hover:bg-surface-container-high/60 transition-colors animate-fadeIn';
+      item.innerHTML = `
+        <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary flex-shrink-0">
+          <span class="material-symbols-outlined text-[16px]">chat_bubble</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <p class="text-xs text-on-surface">
+            <span class="font-semibold text-primary">${user}</span> ${message}
+          </p>
+          <span class="text-[10px] text-on-surface-variant/70 font-mono mt-0.5">Just now</span>
+        </div>
+      `;
+      feed.prepend(item);
+    }
+  </script>
+</div></main><footer class="fixed bottom-0 left-0 right-0 z-50 bg-surface-container/85 backdrop-blur-2xl border-t border-primary/10 shadow-[0_-4px_24px_rgba(0,0,0,0.5)]"><div class="h-20 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-6"><div class="flex items-center gap-3.5 w-1/4 min-w-[200px]"><div class="w-12 h-12 rounded-lg bg-surface-container-high border border-outline/20 flex-shrink-0 relative overflow-hidden flex items-center justify-center group"><span class="material-symbols-outlined text-primary/40 text-[26px]">album</span><div class="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity"></div></div><div class="flex flex-col min-w-0"><span class="text-xs font-semibold text-on-surface truncate">Glacier Horizon (Original Mix)</span><span class="text-[11px] text-on-surface-variant truncate">Subzero Resonance • Polar Drift</span></div><button class="text-on-surface-variant hover:text-primary transition-colors p-1 flex-shrink-0 ml-1"><span class="material-symbols-outlined text-[18px]">favorite_border</span></button></div><div class="flex flex-col items-center gap-1.5 flex-1 max-w-xl"><div class="flex items-center gap-4"><button class="text-on-surface-variant hover:text-on-surface transition-colors p-1" title="Shuffle"><span class="material-symbols-outlined text-[18px]">shuffle</span></button><button class="text-on-surface hover:text-primary transition-colors p-1" title="Previous"><span class="material-symbols-outlined text-[20px]">skip_previous</span></button><button class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-[0_0_16px_rgba(125,211,252,0.4)] hover:bg-primary-fixed hover:scale-105 active:scale-95 transition-all" title="Play/Pause"><span class="material-symbols-outlined text-[20px]">play_arrow</span></button><button class="text-on-surface hover:text-primary transition-colors p-1" title="Next"><span class="material-symbols-outlined text-[20px]">skip_next</span></button><button class="text-on-surface-variant hover:text-on-surface transition-colors p-1" title="Repeat"><span class="material-symbols-outlined text-[18px]">repeat</span></button></div><div class="w-full flex items-center gap-2.5 text-[11px] font-mono text-on-surface-variant"><span class="text-right min-w-[32px]">02:14</span><div class="flex-1 h-1.5 bg-surface-container-highest rounded-full overflow-hidden relative cursor-pointer group"><div class="h-full bg-primary rounded-full relative w-2/5 shadow-[0_0_8px_rgba(125,211,252,0.6)]"></div></div><span class="min-w-[32px]">04:36</span></div></div><div class="flex items-center justify-end gap-3 w-1/4 min-w-[200px]"><button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high/60 hover:bg-surface-container-high border border-outline-variant/50 text-[11px] font-medium text-secondary hover:text-primary transition-colors" title="Fetch synchronized lyrics"><span class="material-symbols-outlined text-[14px]">sync</span><span>Refetch Lyrics</span></button><div class="flex items-center gap-2"><button class="text-on-surface-variant hover:text-on-surface transition-colors p-1" title="Queue"><span class="material-symbols-outlined text-[18px]">queue_music</span></button><button class="text-on-surface-variant hover:text-on-surface transition-colors p-1" title="Volume"><span class="material-symbols-outlined text-[18px]">volume_up</span></button><div class="w-16 h-1 bg-surface-container-highest rounded-full cursor-pointer hidden lg:block"><div class="h-full bg-on-surface-variant rounded-full w-3/4"></div></div></div></div></div></footer></body></html>

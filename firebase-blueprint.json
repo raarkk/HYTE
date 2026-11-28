@@ -1,0 +1,316 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile, theme preferences, lyric provider setup, and synced liked track IDs.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "appThemeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "playerDesignId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "darkMode": {
+          "type": "boolean"
+        },
+        "adaptiveAlbumColor": {
+          "type": "boolean"
+        },
+        "batteryMode": {
+          "type": "string",
+          "enum": ["auto", "always", "off"]
+        },
+        "devicePairingCode": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "customProviderNames": {
+          "type": "array"
+        },
+        "likedTrackIds": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "appThemeId",
+        "playerDesignId",
+        "darkMode",
+        "adaptiveAlbumColor",
+        "batteryMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPlaylist": {
+      "title": "UserPlaylist",
+      "description": "Cloud-synced playlist owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "type": {
+          "type": "string",
+          "enum": ["Playlist", "Album", "Compilation"]
+        },
+        "trackIds": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "type", "trackIds", "createdAt", "updatedAt"]
+    },
+    "CustomLyrics": {
+      "title": "CustomLyrics",
+      "description": "User-synchronized Line-by-Line or Word-by-Word lyrics synced across devices.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "trackId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "format": {
+          "type": "string",
+          "enum": ["lbl", "wbw"]
+        },
+        "providerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "offsetSeconds": {
+          "type": "number"
+        },
+        "lines": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "trackId", "format", "providerId", "offsetSeconds", "lines", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Timestamped playback and sync activity entry for CSV/PDF export.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "trackTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "action", "trackTitle", "createdAt"]
+    },
+    "ShareRoom": {
+      "title": "ShareRoom",
+      "description": "Real-time Hyte Music Share collaborative listening room.",
+      "type": "object",
+      "properties": {
+        "hostId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hostName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "roomName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "currentTrackId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "playbackPosition": {
+          "type": "number"
+        },
+        "isPlaying": {
+          "type": "boolean"
+        },
+        "queue": {
+          "type": "array"
+        },
+        "reactions": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "hostId",
+        "hostName",
+        "roomName",
+        "isActive",
+        "currentTrackId",
+        "playbackPosition",
+        "isPlaying",
+        "queue",
+        "reactions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ShareMessage": {
+      "title": "ShareMessage",
+      "description": "Chat message or reaction inside a Hyte Music Share room.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "emoji": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["roomId", "senderId", "senderName", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated user profile and synced preferences."
+    },
+    "/users/{userId}/playlists/{playlistId}": {
+      "schema": { "$ref": "#/entities/UserPlaylist" },
+      "description": "Owner-isolated user playlists."
+    },
+    "/users/{userId}/customLyrics/{trackId}": {
+      "schema": { "$ref": "#/entities/CustomLyrics" },
+      "description": "Owner-isolated custom synchronized lyrics."
+    },
+    "/users/{userId}/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Owner-isolated playback and sync activity logs."
+    },
+    "/shareRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/ShareRoom" },
+      "description": "Real-time collaborative listening room hosted by verified Google users."
+    },
+    "/shareRooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ShareMessage" },
+      "description": "Real-time room chat messages scoped to an active ShareRoom."
+    }
+  }
+}

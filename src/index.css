@@ -1,0 +1,348 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-background: var(--theme-background);
+  --color-surface: var(--theme-surface);
+  --color-surface-container-low: var(--theme-surface-low);
+  --color-surface-container: var(--theme-surface);
+  --color-surface-container-high: var(--theme-surface-high);
+  --color-surface-container-highest: var(--theme-surface-highest);
+  --color-on-surface: var(--theme-on-surface);
+  --color-on-surface-variant: var(--theme-on-surface-variant);
+  --color-primary: var(--theme-primary);
+  --color-on-primary: var(--theme-on-primary);
+  --color-primary-container: var(--theme-primary-container);
+  --color-secondary: var(--theme-secondary);
+  --color-secondary-container: var(--theme-secondary-container);
+  --color-tertiary: var(--theme-tertiary);
+  --color-tertiary-container: var(--theme-tertiary-container);
+  --color-outline: var(--theme-outline);
+  --color-outline-variant: var(--theme-outline-variant);
+}
+
+:root {
+  /* Native Blue & Silver Default ("glacier") */
+  --theme-background: #090c14;
+  --theme-surface: #0f1524;
+  --theme-surface-low: #0c101b;
+  --theme-surface-high: #171f33;
+  --theme-surface-highest: #202b45;
+  --theme-on-surface: #f1f5f9;
+  --theme-on-surface-variant: #94a3b8;
+  --theme-primary: #7dd3fc;
+  --theme-on-primary: #06283d;
+  --theme-primary-container: #0c3b5e;
+  --theme-secondary: #cbd5e1;
+  --color-silver: #cbd5e1;
+  --theme-secondary-container: #1e293b;
+  --theme-tertiary: #bae6fd;
+  --theme-tertiary-container: #10324a;
+  --theme-outline: rgba(203, 213, 225, 0.24);
+  --theme-outline-variant: rgba(148, 163, 184, 0.14);
+
+  /* Adaptive Album-Cover Glow Defaults */
+  --adaptive-primary: #38bdf8;
+  --adaptive-glow-1: rgba(56, 189, 248, 0.24);
+  --adaptive-glow-2: rgba(192, 216, 232, 0.16);
+}
+
+:root[data-theme="obsidian"] {
+  --theme-background: #04050a;
+  --theme-surface: #0b0d14;
+  --theme-surface-low: #08090f;
+  --theme-surface-high: #131722;
+  --theme-surface-highest: #1c2233;
+  --theme-on-surface: #f8fafc;
+  --theme-on-surface-variant: #94a3b8;
+  --theme-primary: #38bdf8;
+  --theme-on-primary: #041d2c;
+  --theme-primary-container: #092c42;
+  --theme-secondary: #94a3b8;
+  --theme-secondary-container: #161d2b;
+  --theme-tertiary: #7dd3fc;
+  --theme-tertiary-container: #0f2537;
+  --theme-outline: rgba(148, 163, 184, 0.22);
+  --theme-outline-variant: rgba(148, 163, 184, 0.12);
+}
+
+:root[data-theme="daylight"],
+:root:not(.dark) {
+  --theme-background: #f1f5f9;
+  --theme-surface: #ffffff;
+  --theme-surface-low: #f8fafc;
+  --theme-surface-high: #e2e8f0;
+  --theme-surface-highest: #cbd5e1;
+  --theme-on-surface: #0f172a;
+  --theme-on-surface-variant: #475569;
+  --theme-primary: #0284c7;
+  --theme-on-primary: #ffffff;
+  --theme-primary-container: #e0f2fe;
+  --theme-secondary: #475569;
+  --theme-secondary-container: #e2e8f0;
+  --theme-tertiary: #0369a1;
+  --theme-tertiary-container: #bae6fd;
+  --theme-outline: rgba(15, 23, 42, 0.18);
+  --theme-outline-variant: rgba(15, 23, 42, 0.10);
+}
+
+:root[data-theme="neon-aurora"].dark {
+  --theme-background: #08091a;
+  --theme-surface: #11132b;
+  --theme-surface-low: #0c0e21;
+  --theme-surface-high: #1a1e42;
+  --theme-surface-highest: #252a59;
+  --theme-on-surface: #eef2ff;
+  --theme-on-surface-variant: #a5b4fc;
+  --theme-primary: #22d3ee;
+  --theme-on-primary: #04252c;
+  --theme-primary-container: #113a4d;
+  --theme-secondary: #c084fc;
+  --theme-secondary-container: #2e1d4a;
+  --theme-tertiary: #67e8f9;
+  --theme-tertiary-container: #14364a;
+  --theme-outline: rgba(165, 180, 252, 0.24);
+  --theme-outline-variant: rgba(165, 180, 252, 0.13);
+}
+
+:root[data-theme="crimson-dusk"].dark {
+  --theme-background: #170808;
+  --theme-surface: #220e0e;
+  --theme-surface-low: #1b0b0b;
+  --theme-surface-high: #301616;
+  --theme-surface-highest: #3f1e1e;
+  --theme-on-surface: #fef2f2;
+  --theme-on-surface-variant: #fca5a5;
+  --theme-primary: #f87171;
+  --theme-on-primary: #3b0808;
+  --theme-primary-container: #5c1919;
+  --theme-secondary: #fbbf24;
+  --theme-secondary-container: #3b2610;
+  --theme-tertiary: #fecaca;
+  --theme-tertiary-container: #4a1717;
+  --theme-outline: rgba(254, 202, 202, 0.22);
+  --theme-outline-variant: rgba(254, 202, 202, 0.12);
+}
+
+:root[data-theme="amber-gold"].dark {
+  --theme-background: #140f05;
+  --theme-surface: #1f1709;
+  --theme-surface-low: #181207;
+  --theme-surface-high: #2b210e;
+  --theme-surface-highest: #3a2d14;
+  --theme-on-surface: #fefce8;
+  --theme-on-surface-variant: #e7d8b1;
+  --theme-primary: #fbbf24;
+  --theme-on-primary: #291a03;
+  --theme-primary-container: #4a330a;
+  --theme-secondary: #d6d3d1;
+  --theme-secondary-container: #2c2825;
+  --theme-tertiary: #fde68a;
+  --theme-tertiary-container: #402e0c;
+  --theme-outline: rgba(253, 230, 138, 0.22);
+  --theme-outline-variant: rgba(253, 230, 138, 0.12);
+}
+
+:root[data-theme="emerald-mist"].dark {
+  --theme-background: #051210;
+  --theme-surface: #0a1d1a;
+  --theme-surface-low: #071714;
+  --theme-surface-high: #112a25;
+  --theme-surface-highest: #183831;
+  --theme-on-surface: #ecfdf5;
+  --theme-on-surface-variant: #a7f3d0;
+  --theme-primary: #34d399;
+  --theme-on-primary: #03261a;
+  --theme-primary-container: #0c402e;
+  --theme-secondary: #cbd5e1;
+  --theme-secondary-container: #1b2d29;
+  --theme-tertiary: #6ee7b7;
+  --theme-tertiary-container: #0d3629;
+  --theme-outline: rgba(167, 243, 208, 0.22);
+  --theme-outline-variant: rgba(167, 243, 208, 0.12);
+}
+
+:root[data-theme="rose-quartz"].dark {
+  --theme-background: #140911;
+  --theme-surface: #20101b;
+  --theme-surface-low: #190c15;
+  --theme-surface-high: #2d1826;
+  --theme-surface-highest: #3b2132;
+  --theme-on-surface: #fdf2f8;
+  --theme-on-surface-variant: #f9a8d4;
+  --theme-primary: #f472b6;
+  --theme-on-primary: #330920;
+  --theme-primary-container: #521737;
+  --theme-secondary: #e2e8f0;
+  --theme-secondary-container: #2e202a;
+  --theme-tertiary: #fbcfe8;
+  --theme-tertiary-container: #471531;
+  --theme-outline: rgba(251, 207, 232, 0.22);
+  --theme-outline-variant: rgba(251, 207, 232, 0.12);
+}
+
+:root[data-theme="cobalt-pulse"].dark {
+  --theme-background: #060b1c;
+  --theme-surface: #0b1430;
+  --theme-surface-low: #081026;
+  --theme-surface-high: #122047;
+  --theme-surface-highest: #1b2e61;
+  --theme-on-surface: #eff6ff;
+  --theme-on-surface-variant: #93c5fd;
+  --theme-primary: #60a5fa;
+  --theme-on-primary: #061838;
+  --theme-primary-container: #112d5e;
+  --theme-secondary: #e2e8f0;
+  --theme-secondary-container: #1b2847;
+  --theme-tertiary: #bae6fd;
+  --theme-tertiary-container: #132a4f;
+  --theme-outline: rgba(147, 197, 253, 0.24);
+  --theme-outline-variant: rgba(147, 197, 253, 0.13);
+}
+
+:root[data-theme="monochrome"].dark {
+  --theme-background: #0c0c0e;
+  --theme-surface: #141417;
+  --theme-surface-low: #101012;
+  --theme-surface-high: #1f1f24;
+  --theme-surface-highest: #2a2a31;
+  --theme-on-surface: #fafafa;
+  --theme-on-surface-variant: #a1a1aa;
+  --theme-primary: #e4e4e7;
+  --theme-on-primary: #18181b;
+  --theme-primary-container: #27272a;
+  --theme-secondary: #a1a1aa;
+  --theme-secondary-container: #27272a;
+  --theme-tertiary: #d4d4d8;
+  --theme-tertiary-container: #3f3f46;
+  --theme-outline: rgba(228, 228, 231, 0.22);
+  --theme-outline-variant: rgba(228, 228, 231, 0.11);
+}
+
+/* Spinning Geometric Diamond behind Album Art — stops when paused */
+@keyframes diamond-spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.04);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+.diamond-spin-active {
+  animation: diamond-spin 14s linear infinite;
+  animation-play-state: running;
+}
+
+.diamond-spin-paused {
+  animation: diamond-spin 14s linear infinite;
+  animation-play-state: paused;
+}
+
+@keyframes beat-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  25% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.beat-pulse-active {
+  animation: beat-pulse var(--beat-duration, 0.6s) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation-play-state: running;
+}
+
+.beat-pulse-paused {
+  animation: beat-pulse var(--beat-duration, 0.6s) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation-play-state: paused;
+}
+
+@keyframes ambient-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.06);
+  }
+}
+
+.ambient-orb {
+  animation: ambient-float 16s ease-in-out infinite;
+}
+
+@keyframes eq-bar {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar-anim {
+  transform-origin: bottom;
+  animation: eq-bar 0.75s ease-in-out infinite;
+}
+
+@keyframes vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vinyl-spin-active {
+  animation: vinyl-spin 6s linear infinite;
+  animation-play-state: running;
+}
+
+.vinyl-spin-paused {
+  animation: vinyl-spin 6s linear infinite;
+  animation-play-state: paused;
+}
+
+/* Battery Saver & Reduced Motion kill expensive animations and heavy blurs */
+:root[data-battery-saver="true"] .ambient-orb,
+:root[data-battery-saver="true"] .diamond-spin-active,
+:root[data-battery-saver="true"] .vinyl-spin-active,
+:root[data-battery-saver="true"] .beat-pulse-active,
+:root[data-battery-saver="true"] .eq-bar-anim {
+  animation-play-state: paused !important;
+}
+
+:root[data-battery-saver="true"] .backdrop-blur-xl,
+:root[data-battery-saver="true"] .backdrop-blur-2xl {
+  backdrop-filter: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb,
+  .diamond-spin-active,
+  .vinyl-spin-active,
+  .beat-pulse-active,
+  .eq-bar-anim {
+    animation: none !important;
+  }
+}
+
+/* Custom subtle scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
