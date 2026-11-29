@@ -95,12 +95,14 @@ export interface Playlist {
   id: string;
   title: string;
   type: 'Playlist' | 'Album' | 'Compilation';
+  source?: 'hyte' | 'youtube';
   subtitle?: string;
   trackCount: number;
   artworkUrl: string;
   mosaicUrls?: string[];
   artworkAlt: string;
   trackIds: string[];
+  tracksMeta?: Track[];
   ownerName?: string;
 }
 

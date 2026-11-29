@@ -172,6 +172,37 @@ function mapITunesTrack(raw: ITunesResultRaw): LiveTrackDto | null {
   };
 }
 
+function parseLengthText(lenStr?: string): number {
+  if (!lenStr) return 0;
+  const parts = lenStr
+    .trim()
+    .split(':')
+    .map((p) => Number(p.replace(/[^0-9]/g, '')));
+  if (parts.some((n) => !Number.isFinite(n))) return 0;
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  if (parts.length === 1) return parts[0];
+  return 0;
+}
+
+interface YouTubeResolvedVideo {
+  videoId: string;
+  title: string;
+  artist: string;
+  duration: number;
+  artworkUrl: string;
+}
+
+const ytResolveCache = new Map<string, YouTubeResolvedVideo>();
+
+function setYtResolveCache(key: string, val: YouTubeResolvedVideo) {
+  if (ytResolveCache.size >= 500) {
+    const firstKey = ytResolveCache.keys().next().value;
+    if (firstKey) ytResolveCache.delete(firstKey);
+  }
+  ytResolveCache.set(key, val);
+}
+
 async function fetchJsonSafe<T>(url: string, headers?: Record<string, string>): Promise<T | null> {
   try {
     const controller = new AbortController();
@@ -183,6 +214,232 @@ async function fetchJsonSafe<T>(url: string, headers?: Record<string, string>): 
   } catch {
     return null;
   }
+}
+
+async function searchYouTubeWeb(rawQuery: string, maxResults = 8): Promise<YouTubeResolvedVideo[]> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    const res = await fetch(
+      `https://www.youtube.com/results?search_query=${encodeURIComponent(rawQuery)}`,
+      {
+        signal: controller.signal,
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+          'Accept-Language': 'en-US,en;q=0.9',
+        },
+      }
+    );
+    clearTimeout(timer);
+    if (!res.ok) return [];
+    const html = await res.text();
+    const match = html.match(/var ytInitialData = (\{[\s\S]*?\});<\/script>/);
+    if (!match) return [];
+
+    const data = JSON.parse(match[1]) as {
+      contents?: {
+        twoColumnSearchResultsRenderer?: {
+          primaryContents?: {
+            sectionListRenderer?: {
+              contents?: Array<{
+                itemSectionRenderer?: {
+                  contents?: Array<{
+                    videoRenderer?: {
+                      videoId?: string;
+                      title?: { runs?: Array<{ text?: string }> };
+                      ownerText?: { runs?: Array<{ text?: string }> };
+                      longBylineText?: { runs?: Array<{ text?: string }> };
+                      lengthText?: { simpleText?: string };
+                      thumbnail?: { thumbnails?: Array<{ url?: string }> };
+                    };
+                  }>;
+                };
+              }>;
+            };
+          };
+        };
+      };
+    };
+
+    const sections =
+      data?.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer
+        ?.contents || [];
+    const videos: YouTubeResolvedVideo[] = [];
+
+    for (const sec of sections) {
+      for (const item of sec?.itemSectionRenderer?.contents || []) {
+        const vr = item.videoRenderer;
+        if (!vr?.videoId) continue;
+        const duration = parseLengthText(vr.lengthText?.simpleText);
+        // Skip YouTube Shorts / tiny snippets (< 55s) and long livestreams (> 20m)
+        if (duration === 0 || duration < 55 || duration > 1200) continue;
+        const title = (vr.title?.runs || []).map((r) => r.text || '').join('').trim();
+        if (!title) continue;
+        const rawArtist =
+          vr.ownerText?.runs?.[0]?.text ||
+          vr.longBylineText?.runs?.[0]?.text ||
+          'YouTube Music';
+        const artist = rawArtist.replace(/ - Topic$/i, '').trim();
+        const thumbs = vr.thumbnail?.thumbnails || [];
+        const artworkUrl =
+          thumbs[thumbs.length - 1]?.url ||
+          `https://i.ytimg.com/vi/${vr.videoId}/hqdefault.jpg`;
+
+        videos.push({
+          videoId: vr.videoId,
+          title,
+          artist,
+          duration,
+          artworkUrl,
+        });
+        if (videos.length >= maxResults) return videos;
+      }
+    }
+    return videos;
+  } catch {
+    return [];
+  }
+}
+
+async function searchYouTubeUnified(rawQuery: string, maxResults = 8): Promise<YouTubeResolvedVideo[]> {
+  const apiKey = process.env.YOUTUBE_DATA_API_KEY;
+  const hasYouTubeKey = Boolean(apiKey && apiKey !== 'MY_YOUTUBE_DATA_API_KEY');
+
+  if (hasYouTubeKey && apiKey) {
+    const searchParams = new URLSearchParams({
+      part: 'snippet',
+      q: rawQuery,
+      type: 'video',
+      videoCategoryId: '10',
+      maxResults: String(maxResults),
+      key: apiKey,
+    });
+    const ytData = await fetchJsonSafe<{
+      items?: Array<{
+        id?: { videoId?: string };
+        snippet?: {
+          title?: string;
+          channelTitle?: string;
+          thumbnails?: { high?: { url?: string }; medium?: { url?: string } };
+        };
+      }>;
+    }>(`https://www.googleapis.com/youtube/v3/search?${searchParams.toString()}`);
+
+    const items = ytData?.items || [];
+    const videoIds = items.map((i) => i.id?.videoId).filter((v): v is string => Boolean(v));
+    if (videoIds.length > 0) {
+      const durations = new Map<string, number>();
+      const vidParams = new URLSearchParams({
+        part: 'contentDetails',
+        id: videoIds.join(','),
+        key: apiKey,
+      });
+      const vidData = await fetchJsonSafe<{
+        items?: Array<{ id?: string; contentDetails?: { duration?: string } }>;
+      }>(`https://www.googleapis.com/youtube/v3/videos?${vidParams.toString()}`);
+      for (const v of vidData?.items || []) {
+        if (v.id && v.contentDetails?.duration) {
+          durations.set(v.id, parseIsoDuration(v.contentDetails.duration));
+        }
+      }
+
+      const apiVideos = items
+        .filter((i) => i.id?.videoId && i.snippet?.title)
+        .map((i) => {
+          const videoId = i.id!.videoId!;
+          const duration = durations.get(videoId) || 0;
+          const title = i.snippet!.title!
+            .replace(/&amp;/g, '&')
+            .replace(/&#39;/g, "'")
+            .replace(/&quot;/g, '"');
+          const artist = (i.snippet!.channelTitle || 'YouTube Music')
+            .replace(/ - Topic$/i, '')
+            .trim();
+          return {
+            videoId,
+            title,
+            artist,
+            duration,
+            artworkUrl:
+              i.snippet!.thumbnails?.high?.url ||
+              i.snippet!.thumbnails?.medium?.url ||
+              `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+          };
+        })
+        .filter((v) => v.duration >= 55 && v.duration <= 1200);
+
+      if (apiVideos.length > 0) return apiVideos;
+    }
+  }
+
+  return searchYouTubeWeb(rawQuery, maxResults);
+}
+
+function mapYouTubeVideoToDto(v: YouTubeResolvedVideo): LiveTrackDto {
+  const colors = pickSeededColor(v.videoId + v.title);
+  return {
+    id: `yt-${v.videoId}`,
+    source: 'youtube',
+    youtubeVideoId: v.videoId,
+    title: v.title,
+    artist: v.artist,
+    artistId: `yt-artist-${encodeURIComponent(v.artist.toLowerCase())}`,
+    album: 'YouTube Music',
+    duration: v.duration,
+    durationFormatted: formatDuration(v.duration),
+    artworkUrl: v.artworkUrl,
+    artworkAlt: v.title,
+    bpm: null,
+    dominantColor: colors.dominant,
+    secondaryColor: colors.secondary,
+  };
+}
+
+async function resolveFullYouTubeMatch(
+  title: string,
+  artist: string,
+  durationHint = 0
+): Promise<YouTubeResolvedVideo | null> {
+  const cleanTitle = title
+    .replace(/\(official.*?\)|\[official.*?\]|\(feat\..*?\)|\(with.*?\)/gi, '')
+    .trim();
+  const cacheKey = `${cleanTitle.toLowerCase()}::${artist.toLowerCase()}`;
+  const cached = ytResolveCache.get(cacheKey);
+  if (cached) return cached;
+
+  const query = `${cleanTitle || title} ${artist} official audio`.trim();
+  const candidates = await searchYouTubeUnified(query, 6);
+  if (candidates.length === 0) return null;
+
+  const scored = candidates
+    .map((c) => {
+      let score = 0;
+      const lower = c.title.toLowerCase();
+      const artistLower = c.artist.toLowerCase();
+      if (c.duration >= 60 && c.duration <= 660) score += 100;
+      if (lower.includes('official audio') || lower.includes('audio')) score += 25;
+      if (lower.includes('lyrics') || artistLower.includes(artist.toLowerCase().split(' ')[0])) {
+        score += 15;
+      }
+      if (
+        (lower.includes('cover') && !title.toLowerCase().includes('cover')) ||
+        (lower.includes('karaoke') && !title.toLowerCase().includes('karaoke')) ||
+        (lower.includes('slowed') && !title.toLowerCase().includes('slowed')) ||
+        (lower.includes('sped up') && !title.toLowerCase().includes('sped up'))
+      ) {
+        score -= 45;
+      }
+      if (durationHint > 45 && c.duration > 0) {
+        score -= Math.min(45, Math.abs(c.duration - durationHint) / 3);
+      }
+      return { candidate: c, score };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  const best = scored[0]?.candidate || null;
+  if (best) setYtResolveCache(cacheKey, best);
+  return best;
 }
 
 async function enrichDeezerTrackBpms(tracks: DeezerTrackRaw[], limit = 8): Promise<Map<number, number>> {
@@ -197,6 +454,38 @@ async function enrichDeezerTrackBpms(tracks: DeezerTrackRaw[], limit = 8): Promi
     }
   }
   return bpmMap;
+}
+
+function computeWordWeights(tokens: string[]): number[] {
+  return tokens.map((w) => {
+    const alpha = w.replace(/[^a-zA-Z0-9\u3040-\u30ff\u4e00-\u9faf\uac00-\ud7af]/g, '');
+    const syllables = Math.max(1, (alpha.match(/[aeiouy]+/gi) || []).length);
+    const charLen = Math.max(1, alpha.length);
+    const punctPause = /[,;:]$/.test(w) ? 1.4 : /[.!?…]$/.test(w) ? 2.2 : 0;
+    return Math.max(1.5, syllables * 1.35 + charLen * 0.42 + punctPause);
+  });
+}
+
+function buildProportionalWords(
+  tokens: string[],
+  startSec: number,
+  maxLineSpan: number
+): Array<{ text: string; start: number; end: number }> {
+  if (tokens.length === 0) return [];
+  const weights = computeWordWeights(tokens);
+  const totalWeight = weights.reduce((acc, w) => acc + w, 0) || 1;
+  // Estimate natural vocal phrase duration so instrumental breaks don't stretch the final word
+  const naturalPhraseSec = Math.max(1.0, Math.min(6.8, totalWeight * 0.145 + 0.32));
+  const vocalSpan = Math.max(0.65, Math.min(maxLineSpan * 0.94, naturalPhraseSec));
+
+  let cursor = startSec;
+  return tokens.map((wordText, idx) => {
+    const sliceDur = (weights[idx] / totalWeight) * vocalSpan;
+    const wStart = Number(cursor.toFixed(3));
+    cursor += sliceDur;
+    const wEnd = Number(cursor.toFixed(3));
+    return { text: wordText, start: wStart, end: wEnd };
+  });
 }
 
 function parseLrcLyrics(
@@ -219,7 +508,7 @@ function parseLrcLyrics(
         const sec = Number(match[2]);
         const fracRaw = match[3] || '0';
         const frac = Number(fracRaw) / Math.pow(10, fracRaw.length);
-        timestamps.push(Number((min * 60 + sec + frac).toFixed(2)));
+        timestamps.push(Number((min * 60 + sec + frac).toFixed(3)));
       }
       if (timestamps.length === 0) continue;
 
@@ -235,10 +524,10 @@ function parseLrcLyrics(
         const wSec = Number(wMatch[2]);
         const wFracRaw = wMatch[3] || '0';
         const wFrac = Number(wFracRaw) / Math.pow(10, wFracRaw.length);
-        const wStart = Number((wMin * 60 + wSec + wFrac).toFixed(2));
+        const wStart = Number((wMin * 60 + wSec + wFrac).toFixed(3));
         const wordText = wMatch[4].trim();
         if (wordText) {
-          explicitWords.push({ text: wordText, start: wStart, end: wStart + 0.45 });
+          explicitWords.push({ text: wordText, start: wStart, end: Number((wStart + 0.42).toFixed(3)) });
         }
       }
 
@@ -259,30 +548,25 @@ function parseLrcLyrics(
         idx + 1 < parsed.length
           ? parsed[idx + 1].time
           : Math.max(item.time + 4.0, durationSec || item.time + 5.0);
-      const span = Math.max(0.8, Math.min(10, nextTime - item.time));
+      const span = Math.max(0.7, Math.min(10, nextTime - item.time));
 
       let words = item.explicitWords;
       if (!words) {
         const tokens = item.text.split(/\s+/).filter(Boolean);
-        const perWord = (span * 0.9) / Math.max(1, tokens.length);
-        words = tokens.map((w, wIdx) => ({
-          text: w,
-          start: Number((item.time + wIdx * perWord).toFixed(2)),
-          end: Number((item.time + (wIdx + 1) * perWord).toFixed(2)),
-        }));
+        words = buildProportionalWords(tokens, item.time, span);
       } else {
         words = words.map((w, wIdx) => ({
           ...w,
           end:
             wIdx + 1 < words!.length
-              ? words![wIdx + 1].start
-              : Number(Math.max(w.start + 0.35, item.time + span).toFixed(2)),
+              ? Math.max(w.start + 0.08, words![wIdx + 1].start)
+              : Number(Math.min(item.time + span, Math.max(w.start + 0.35, w.start + 0.7)).toFixed(3)),
         }));
       }
 
       return {
         id: `lrc-${idx}-${Math.round(item.time * 100)}`,
-        time: item.time,
+        time: Number(item.time.toFixed(2)),
         text: item.text,
         words,
       };
@@ -305,16 +589,11 @@ function parseLrcLyrics(
       lines: textLines.map((text, idx) => {
         const start = Number((idx * step).toFixed(2));
         const tokens = text.split(/\s+/).filter(Boolean);
-        const perWord = (step * 0.85) / Math.max(1, tokens.length);
         return {
           id: `plain-${idx}`,
           time: start,
           text,
-          words: tokens.map((w, wIdx) => ({
-            text: w,
-            start: Number((start + wIdx * perWord).toFixed(2)),
-            end: Number((start + (wIdx + 1) * perWord).toFixed(2)),
-          })),
+          words: buildProportionalWords(tokens, start, step),
         };
       }),
     };
@@ -330,14 +609,15 @@ async function createApp() {
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({
       ok: true,
-      youtubeConfigured: Boolean(
+      youtubeConfigured: true,
+      youtubeDataApiKeyPresent: Boolean(
         process.env.YOUTUBE_DATA_API_KEY &&
           process.env.YOUTUBE_DATA_API_KEY !== 'MY_YOUTUBE_DATA_API_KEY'
       ),
     });
   });
 
-  // 1. Live Discovery Feed (Deezer Global Charts + Real BPMs + iTunes Backup)
+  // 1. Live Discovery Feed (Deezer Global Charts + Full YouTube Audio + Real BPMs)
   app.get('/api/discover', async (_req: Request, res: Response) => {
     const chartData = await fetchJsonSafe<{
       tracks?: { data?: DeezerTrackRaw[] };
@@ -360,6 +640,23 @@ async function createApp() {
         .map(mapITunesTrack)
         .filter((x): x is LiveTrackDto => Boolean(x));
     }
+
+    // Resolve full-length YouTube Video IDs in parallel for top chart tracks (3.5s cap)
+    await Promise.race([
+      Promise.allSettled(
+        trendingTracks.slice(0, 10).map(async (track) => {
+          const yt = await resolveFullYouTubeMatch(track.title, track.artist, track.duration);
+          if (yt) {
+            track.youtubeVideoId = yt.videoId;
+            if (yt.duration >= 55) {
+              track.duration = yt.duration;
+              track.durationFormatted = formatDuration(yt.duration);
+            }
+          }
+        })
+      ),
+      new Promise((resolve) => setTimeout(resolve, 3500)),
+    ]);
 
     const rawAlbums = chartData?.albums?.data || [];
     const topAlbums = rawAlbums.slice(0, 12).map((alb) => ({
@@ -438,7 +735,34 @@ async function createApp() {
     });
   });
 
-  // 2. Live Multi-Source Search (YouTube Data API v3 + Deezer + iTunes)
+  // 2. Live Full-Length YouTube Resolver (for Deezer/iTunes tracks)
+  app.get('/api/youtube/resolve', async (req: Request, res: Response) => {
+    const title = typeof req.query.title === 'string' ? req.query.title.trim().slice(0, 120) : '';
+    const artist = typeof req.query.artist === 'string' ? req.query.artist.trim().slice(0, 100) : '';
+    const durationHint = Number(req.query.duration) || 0;
+
+    if (!title) {
+      res.status(400).json({ ok: false, error: 'Missing track title' });
+      return;
+    }
+
+    const yt = await resolveFullYouTubeMatch(title, artist, durationHint);
+    if (!yt) {
+      res.json({ ok: false });
+      return;
+    }
+
+    res.json({
+      ok: true,
+      youtubeVideoId: yt.videoId,
+      duration: yt.duration,
+      durationFormatted: formatDuration(yt.duration),
+      title: yt.title,
+      artworkUrl: yt.artworkUrl,
+    });
+  });
+
+  // 3. Live Multi-Source Search (Full YouTube Songs + Deezer BPM + iTunes)
   app.get('/api/youtube/search', async (req: Request, res: Response) => {
     const rawQuery = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
     if (!rawQuery) {
@@ -446,91 +770,15 @@ async function createApp() {
       return;
     }
 
-    const apiKey = process.env.YOUTUBE_DATA_API_KEY;
-    const hasYouTubeKey = Boolean(apiKey && apiKey !== 'MY_YOUTUBE_DATA_API_KEY');
-
-    const ytPromise = hasYouTubeKey && apiKey
-      ? (async (): Promise<LiveTrackDto[]> => {
-          const searchParams = new URLSearchParams({
-            part: 'snippet',
-            q: `${rawQuery} official audio`,
-            type: 'video',
-            videoCategoryId: '10',
-            maxResults: '8',
-            key: apiKey,
-          });
-          const ytData = await fetchJsonSafe<{
-            items?: Array<{
-              id?: { videoId?: string };
-              snippet?: {
-                title?: string;
-                channelTitle?: string;
-                thumbnails?: { high?: { url?: string }; medium?: { url?: string } };
-              };
-            }>;
-          }>(`https://www.googleapis.com/youtube/v3/search?${searchParams.toString()}`);
-          const items = ytData?.items || [];
-          const videoIds = items.map((i) => i.id?.videoId).filter((v): v is string => Boolean(v));
-          const durations = new Map<string, number>();
-
-          if (videoIds.length > 0) {
-            const vidParams = new URLSearchParams({
-              part: 'contentDetails',
-              id: videoIds.join(','),
-              key: apiKey,
-            });
-            const vidData = await fetchJsonSafe<{
-              items?: Array<{ id?: string; contentDetails?: { duration?: string } }>;
-            }>(`https://www.googleapis.com/youtube/v3/videos?${vidParams.toString()}`);
-            for (const v of vidData?.items || []) {
-              if (v.id && v.contentDetails?.duration) {
-                durations.set(v.id, parseIsoDuration(v.contentDetails.duration));
-              }
-            }
-          }
-
-          return items
-            .filter((i) => i.id?.videoId && i.snippet?.title)
-            .map((i) => {
-              const videoId = i.id!.videoId!;
-              const duration = durations.get(videoId) || 0;
-              const title = i.snippet!.title!
-                .replace(/&amp;/g, '&')
-                .replace(/&#39;/g, "'")
-                .replace(/&quot;/g, '"');
-              const artist = (i.snippet!.channelTitle || 'YouTube Music')
-                .replace(/ - Topic$/i, '')
-                .trim();
-              const colors = pickSeededColor(videoId + title);
-              return {
-                id: `yt-${videoId}`,
-                source: 'youtube' as const,
-                youtubeVideoId: videoId,
-                title,
-                artist,
-                artistId: `yt-artist-${encodeURIComponent(artist.toLowerCase())}`,
-                album: 'YouTube Music',
-                duration,
-                durationFormatted: formatDuration(duration),
-                artworkUrl:
-                  i.snippet!.thumbnails?.high?.url || i.snippet!.thumbnails?.medium?.url || '',
-                artworkAlt: title,
-                bpm: null,
-                dominantColor: colors.dominant,
-                secondaryColor: colors.secondary,
-              };
-            });
-        })()
-      : Promise.resolve<LiveTrackDto[]>([]);
-
-    const dzPromise = fetchJsonSafe<{ data?: DeezerTrackRaw[] }>(
-      `https://api.deezer.com/search/track?q=${encodeURIComponent(rawQuery)}&limit=10`
-    );
-    const itunesPromise = fetchJsonSafe<{ results?: ITunesResultRaw[] }>(
-      `https://itunes.apple.com/search?term=${encodeURIComponent(rawQuery)}&media=music&entity=song&limit=8`
-    );
-
-    const [ytResults, dzRaw, itunesRaw] = await Promise.all([ytPromise, dzPromise, itunesPromise]);
+    const [ytVideos, dzRaw, itunesRaw] = await Promise.all([
+      searchYouTubeUnified(`${rawQuery} official audio`, 10),
+      fetchJsonSafe<{ data?: DeezerTrackRaw[] }>(
+        `https://api.deezer.com/search/track?q=${encodeURIComponent(rawQuery)}&limit=8`
+      ),
+      fetchJsonSafe<{ results?: ITunesResultRaw[] }>(
+        `https://itunes.apple.com/search?term=${encodeURIComponent(rawQuery)}&media=music&entity=song&limit=6`
+      ),
+    ]);
 
     const dzList = dzRaw?.data || [];
     const bpmMap = dzList.length > 0 ? await enrichDeezerTrackBpms(dzList, 6) : new Map();
@@ -539,7 +787,9 @@ async function createApp() {
       .map(mapITunesTrack)
       .filter((x): x is LiveTrackDto => Boolean(x));
 
-    // Attach real Deezer BPM/preview to YouTube results when matching title/artist
+    const ytResults = ytVideos.map(mapYouTubeVideoToDto);
+
+    // Attach real Deezer BPM/artwork/artistId to YouTube full-length results
     const enrichedYt = ytResults.map((yt) => {
       const match = dzTracks.find(
         (dz) =>
@@ -550,15 +800,33 @@ async function createApp() {
         ...yt,
         bpm: match?.bpm ?? null,
         streamUrl: match?.streamUrl,
+        artworkUrl: match?.artworkUrl || yt.artworkUrl,
         artistId: match?.artistId || yt.artistId,
       };
     });
 
-    const combined = [...enrichedYt, ...dzTracks, ...(dzTracks.length < 4 ? itTracks : [])];
+    // Attach primary YouTube full-length videoId to matching Deezer tracks so even Deezer picks play full length
+    const enrichedDz = dzTracks.map((dz) => {
+      const ytMatch = ytVideos.find(
+        (y) =>
+          y.title.toLowerCase().includes(dz.title.toLowerCase().split('(')[0].trim()) ||
+          dz.title.toLowerCase().includes(y.title.toLowerCase().split('-').pop()?.trim() || '')
+      );
+      return ytMatch
+        ? {
+            ...dz,
+            youtubeVideoId: ytMatch.videoId,
+            duration: ytMatch.duration || dz.duration,
+            durationFormatted: formatDuration(ytMatch.duration || dz.duration),
+          }
+        : dz;
+    });
+
+    const combined = [...enrichedYt, ...enrichedDz, ...(dzTracks.length < 4 ? itTracks : [])];
     const sourceLabel =
       enrichedYt.length > 0
         ? 'youtube_api'
-        : dzTracks.length > 0
+        : enrichedDz.length > 0
         ? 'deezer_live'
         : itTracks.length > 0
         ? 'itunes_live'
@@ -570,7 +838,7 @@ async function createApp() {
     });
   });
 
-  // 3. Real Track Details & BPM Lookup
+  // 4. Real Track Details & BPM Lookup
   app.get('/api/track/:id', async (req: Request, res: Response) => {
     const rawId = typeof req.params.id === 'string' ? req.params.id.slice(0, 80) : '';
     const dzMatch = rawId.match(/^dz-(\d+)$/);
@@ -592,7 +860,7 @@ async function createApp() {
     });
   });
 
-  // 4. Live Artist Profile (Followers, Top Tracks, Albums)
+  // 5. Live Artist Profile (Followers, Top Tracks, Albums)
   app.get('/api/artist/:id', async (req: Request, res: Response) => {
     const rawId = typeof req.params.id === 'string' ? req.params.id.slice(0, 80) : '';
     const artistNameQuery =
@@ -691,7 +959,7 @@ async function createApp() {
     res.status(404).json({ error: 'Artist not found' });
   });
 
-  // 5. Live Timed Lyrics Search via LRCLIB (mapped onto nicknamed engines)
+  // 6. Live Timed Lyrics Search via LRCLIB (Duration-Ranked + Syllable-Weighted WBW)
   app.get('/api/lyrics/fetch', async (req: Request, res: Response) => {
     const title = typeof req.query.title === 'string' ? req.query.title.trim().slice(0, 120) : '';
     const artist = typeof req.query.artist === 'string' ? req.query.artist.trim().slice(0, 100) : '';
@@ -704,29 +972,45 @@ async function createApp() {
       return;
     }
 
-    // Strip common suffixes like "(Official Video)", "(feat. ...)" for cleaner live match
+    // Strip YouTube/streaming suffixes like "(Official Audio)", "[Official Video]", "(feat. ...)"
     const cleanTitle = title
-      .replace(/\(official.*?\)|\[official.*?\]|\(feat\..*?\)|\(with.*?\)/gi, '')
+      .replace(/\(official.*?\)|\[official.*?\]|\(lyric.*?\)|\[lyric.*?\]|\(feat\..*?\)|\(with.*?\)|\[.*?audio.*?\]/gi, '')
+      .replace(/\s+-\s+official.*$/i, '')
       .trim();
 
+    // If title has "Artist - Song", try extracting the song portion too
+    const dashParts = cleanTitle.split(' - ');
+    const queryTrack =
+      dashParts.length >= 2 && artist && dashParts[0].toLowerCase().includes(artist.toLowerCase().split(' ')[0])
+        ? dashParts.slice(1).join(' - ').trim()
+        : cleanTitle || title;
+
     const searchParams = new URLSearchParams({
-      track_name: cleanTitle || title,
+      track_name: queryTrack,
       ...(artist ? { artist_name: artist } : {}),
     });
 
-    const lrcRecords = await fetchJsonSafe<
-      Array<{
-        id: number;
-        trackName?: string;
-        artistName?: string;
-        duration?: number;
-        instrumental?: boolean;
-        syncedLyrics?: string | null;
-        plainLyrics?: string | null;
-      }>
-    >(`https://lrclib.net/api/search?${searchParams.toString()}`, {
-      'User-Agent': 'HyteMusic/2.0 (https://hyte-music.app)',
-    });
+    type LrcRecord = {
+      id: number;
+      trackName?: string;
+      artistName?: string;
+      duration?: number;
+      instrumental?: boolean;
+      syncedLyrics?: string | null;
+      plainLyrics?: string | null;
+    };
+
+    let lrcRecords = await fetchJsonSafe<LrcRecord[]>(
+      `https://lrclib.net/api/search?${searchParams.toString()}`,
+      { 'User-Agent': 'HyteMusic/2.0 (https://hyte-music.app)' }
+    );
+
+    if ((!lrcRecords || lrcRecords.length === 0) && artist) {
+      lrcRecords = await fetchJsonSafe<LrcRecord[]>(
+        `https://lrclib.net/api/search?q=${encodeURIComponent(`${queryTrack} ${artist}`)}`,
+        { 'User-Agent': 'HyteMusic/2.0 (https://hyte-music.app)' }
+      );
+    }
 
     const nicknames = [
       providerNickname,
@@ -740,10 +1024,23 @@ async function createApp() {
       'Harmonia',
     ];
 
-    const matches = (lrcRecords || [])
+    const scoredRecords = (lrcRecords || [])
       .filter((rec) => !rec.instrumental && (rec.syncedLyrics || rec.plainLyrics))
-      .slice(0, 8)
-      .map((rec, idx) => {
+      .map((rec) => {
+        let score = 0;
+        if (rec.syncedLyrics) score += 120;
+        if (rec.syncedLyrics && /<\d{1,3}:\d{2}(?:\.\d{1,3})?>/.test(rec.syncedLyrics)) score += 40;
+        if (duration > 30 && rec.duration && rec.duration > 30) {
+          score -= Math.min(60, Math.abs(rec.duration - duration) * 1.5);
+        }
+        if ((rec.trackName || '').toLowerCase() === queryTrack.toLowerCase()) score += 18;
+        return { rec, score };
+      })
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8);
+
+    const matches = scoredRecords
+      .map(({ rec }, idx) => {
         const parsed = parseLrcLyrics(
           rec.syncedLyrics,
           rec.plainLyrics,

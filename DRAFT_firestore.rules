@@ -75,12 +75,18 @@ service cloud.firestore {
 
     function isValidPlaylist(data) {
       return data.keys().hasAll(['ownerId', 'title', 'type', 'trackIds', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['ownerId', 'title', 'type', 'trackIds', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'type', 'trackIds', 'tracksMeta', 'source', 'createdAt', 'updatedAt'])
         && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
         && data.type is string && data.type in ['Playlist', 'Album', 'Compilation']
         && data.trackIds is list && data.trackIds.size() <= 200
         && (data.trackIds.size() == 0 || data.trackIds[0] is string)
+        && (!('tracksMeta' in data) || (
+          data.tracksMeta is list &&
+          data.tracksMeta.size() <= 200 &&
+          (data.tracksMeta.size() == 0 || data.tracksMeta[0] is map)
+        ))
+        && (!('source' in data) || (data.source is string && data.source in ['hyte', 'youtube']))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -200,7 +206,7 @@ service cloud.firestore {
           && incoming().ownerId == existing().ownerId
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
-          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'type', 'trackIds', 'updatedAt'])
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'type', 'trackIds', 'tracksMeta', 'source', 'updatedAt'])
           && exists(/databases/$(database)/documents/users/$(userId));
 
         allow delete: if isValidId(userId) && isValidId(playlistId) && isOwner(userId);
@@ -252,13 +258,14 @@ service cloud.firestore {
     // Hyte Music Share Rooms (Collaborative Listening)
     // -----------------------------------------------------------------------
     match /shareRooms/{roomId} {
-      allow get: if isValidId(roomId) && isVerifiedUser();
+      allow get: if isValidId(roomId) && isVerifiedUser() && (existing().isActive == true || existing().hostId == request.auth.uid);
       allow list: if isVerifiedUser() && existing().isActive == true;
 
       allow create: if isValidId(roomId)
         && isVerifiedUser()
         && isValidShareRoom(incoming())
         && incoming().hostId == request.auth.uid
+        && incoming().isActive == true
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
 

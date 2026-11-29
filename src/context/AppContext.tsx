@@ -25,6 +25,7 @@ import { DEFAULT_PROVIDERS } from '../data/constants';
 import {
   auth,
   db,
+  getGoogleAccessToken,
   handleFirestoreError,
   OperationType,
   signInWithGooglePopup,
@@ -84,17 +85,52 @@ export const formatTime = (sec: number, showDecimal = false): string => {
 function generateWordTimings(lineId: string, start: number, text: string, bpm: number | null): LyricLine {
   const tokens = text.split(/\s+/).filter(Boolean);
   const safeBpm = bpm && bpm > 0 ? bpm : 100;
-  const step = Math.max(0.28, (60 / safeBpm) * 0.75);
+  const beatUnit = Math.max(0.11, Math.min(0.22, (60 / safeBpm) * 0.28));
+  let cursor = start;
+  const words = tokens.map((w) => {
+    const alpha = w.replace(/[^a-zA-Z0-9\u3040-\u30ff\u4e00-\u9faf\uac00-\ud7af]/g, '');
+    const syllables = Math.max(1, (alpha.match(/[aeiouy]+/gi) || []).length);
+    const weight = Math.max(1.4, syllables * 1.3 + alpha.length * 0.38 + (/[,;.!?]$/.test(w) ? 1.5 : 0));
+    const dur = Math.max(0.18, Math.min(1.15, weight * beatUnit));
+    const wStart = Number(cursor.toFixed(3));
+    cursor += dur;
+    const wEnd = Number(cursor.toFixed(3));
+    return { text: w, start: wStart, end: wEnd };
+  });
   return {
     id: lineId,
     time: Number(start.toFixed(2)),
     text,
-    words: tokens.map((w, idx) => ({
-      text: w,
-      start: Number((start + idx * step).toFixed(2)),
-      end: Number((start + (idx + 1) * step).toFixed(2)),
-    })),
+    words,
   };
+}
+
+function sanitizeTrackMeta(t: Track): Record<string, unknown> {
+  const meta: Record<string, unknown> = {
+    id: String(t.id).slice(0, 128),
+    source: t.source || 'youtube',
+    title: String(t.title || 'Track').slice(0, 140),
+    artist: String(t.artist || 'Artist').slice(0, 100),
+    artistId: String(t.artistId || 'unknown-artist').slice(0, 128),
+    album: String(t.album || 'Single').slice(0, 120),
+    duration: Number(t.duration || 0),
+    durationFormatted: String(t.durationFormatted || '0:00').slice(0, 16),
+    artworkUrl: String(t.artworkUrl || '').slice(0, 500),
+    artworkAlt: String(t.artworkAlt || t.title || 'Track').slice(0, 160),
+    bpm: typeof t.bpm === 'number' && t.bpm > 0 ? Math.round(t.bpm) : null,
+    dominantColor: String(t.dominantColor || '#38bdf8').slice(0, 32),
+    secondaryColor: String(t.secondaryColor || '#cbd5e1').slice(0, 32),
+  };
+  if (t.youtubeVideoId) meta.youtubeVideoId = String(t.youtubeVideoId).slice(0, 64);
+  if (t.streamUrl) meta.streamUrl = String(t.streamUrl).slice(0, 500);
+  return meta;
+}
+
+function parseIsoSeconds(iso?: string): number {
+  if (!iso) return 0;
+  const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+  if (!m) return 0;
+  return Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + Number(m[3] || 0);
 }
 
 interface AppContextValue {
@@ -135,6 +171,10 @@ interface AppContextValue {
   playHistory: Track[];
   knownArtists: ArtistProfile[];
   playlists: Playlist[];
+  youtubePlaylists: Playlist[];
+  youtubePlaylistsLoading: boolean;
+  youtubeAccountSynced: boolean;
+  syncGoogleAndYouTubePlaylists: (interactive?: boolean) => Promise<void>;
   createPlaylist: (title: string) => Promise<void>;
   addTrackToPlaylist: (playlistId: string, track: Track) => Promise<void>;
 
@@ -312,6 +352,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [trendingTracks, mixes, playHistory, dynamicTracks, artistProfile]);
 
   const [playlists, setPlaylists] = useState<Playlist[]>(saved?.playlists || []);
+  const [youtubePlaylists, setYoutubePlaylists] = useState<Playlist[]>([]);
+  const [youtubePlaylistsLoading, setYoutubePlaylistsLoading] = useState<boolean>(false);
+  const [youtubeAccountSynced, setYoutubeAccountSynced] = useState<boolean>(false);
+  const [userDocReady, setUserDocReady] = useState<boolean>(false);
   const [currentTrackId, setCurrentTrackId] = useState<string>(saved?.currentTrackId || '');
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState<number>(0);
@@ -470,52 +514,58 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     void testFirestoreConnection();
   }, []);
 
-  // Auth listener + user profile sync
+  // Auth listener + user profile sync + local playlist migration
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (user) => {
       setFirebaseUser(user);
       setAuthReady(true);
 
-      if (user && user.emailVerified) {
-        setIsGuest(false);
-        const userRef = doc(db, 'users', user.uid);
-        try {
-          const snap = await getDoc(userRef);
-          if (!snap.exists()) {
-            await setDoc(userRef, {
-              ownerId: user.uid,
-              displayName: (user.displayName || 'Hyte Listener').slice(0, 80),
-              email: (user.email || '').slice(0, 120),
-              photoURL: (user.photoURL || '').slice(0, 500),
-              appThemeId: themeId,
-              playerDesignId,
-              darkMode,
-              adaptiveAlbumColor,
-              batteryMode,
-              devicePairingCode,
-              customProviderNames: providers
-                .filter((p) => p.isCustom)
-                .map((p) => p.nickname)
-                .slice(0, 20),
-              likedTrackIds: likedTrackIds.slice(0, 200),
-              createdAt: serverTimestamp(),
-              updatedAt: serverTimestamp(),
-            });
-          } else {
-            const data = snap.data();
-            if (data.appThemeId) setThemeIdState(data.appThemeId as ThemeId);
-            if (data.playerDesignId) setPlayerDesignId(data.playerDesignId as PlayerDesignId);
-            if (typeof data.darkMode === 'boolean') setDarkModeState(data.darkMode);
-            if (typeof data.adaptiveAlbumColor === 'boolean')
-              setAdaptiveAlbumColor(data.adaptiveAlbumColor);
-            if (data.batteryMode) setBatteryMode(data.batteryMode as BatteryMode);
-            if (Array.isArray(data.likedTrackIds)) setLikedTrackIds(data.likedTrackIds);
-            if (data.devicePairingCode) setDevicePairingCode(data.devicePairingCode);
-            setLastBackupLabel('Synced from Cloud');
-          }
-        } catch (err) {
-          handleFirestoreError(err, OperationType.GET, `users/${user.uid}`);
+      if (!user || !user.emailVerified) {
+        setUserDocReady(false);
+        setYoutubeAccountSynced(false);
+        setYoutubePlaylists([]);
+        return;
+      }
+
+      setIsGuest(false);
+      const userRef = doc(db, 'users', user.uid);
+      try {
+        const snap = await getDoc(userRef);
+        if (!snap.exists()) {
+          await setDoc(userRef, {
+            ownerId: user.uid,
+            displayName: (user.displayName || 'Hyte Listener').slice(0, 80),
+            email: (user.email || '').slice(0, 120),
+            photoURL: (user.photoURL || '').slice(0, 500),
+            appThemeId: themeId,
+            playerDesignId,
+            darkMode,
+            adaptiveAlbumColor,
+            batteryMode,
+            devicePairingCode,
+            customProviderNames: providers
+              .filter((p) => p.isCustom)
+              .map((p) => p.nickname)
+              .slice(0, 20),
+            likedTrackIds: likedTrackIds.slice(0, 200),
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          const data = snap.data();
+          if (data.appThemeId) setThemeIdState(data.appThemeId as ThemeId);
+          if (data.playerDesignId) setPlayerDesignId(data.playerDesignId as PlayerDesignId);
+          if (typeof data.darkMode === 'boolean') setDarkModeState(data.darkMode);
+          if (typeof data.adaptiveAlbumColor === 'boolean')
+            setAdaptiveAlbumColor(data.adaptiveAlbumColor);
+          if (data.batteryMode) setBatteryMode(data.batteryMode as BatteryMode);
+          if (Array.isArray(data.likedTrackIds)) setLikedTrackIds(data.likedTrackIds);
+          if (data.devicePairingCode) setDevicePairingCode(data.devicePairingCode);
+          setLastBackupLabel('Synced from Cloud');
         }
+        setUserDocReady(true);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.GET, `users/${user.uid}`);
       }
     });
     return () => unsub();
@@ -527,9 +577,254 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [tracks, trendingTracks, currentTrackId]
   );
 
-  // Real-time Firestore listener for User Playlists & Active Share Rooms
+  // Sync YouTube Account Playlists using in-memory OAuth access token (youtube.readonly)
+  const syncYouTubePlaylistsWithToken = useCallback(
+    async (accessToken: string, user: User | null) => {
+      setYoutubePlaylistsLoading(true);
+      try {
+        const headers = { Authorization: `Bearer ${accessToken}` };
+        const plRes = await fetch(
+          'https://www.googleapis.com/youtube/v3/playlists?part=snippet,contentDetails&mine=true&maxResults=20',
+          { headers }
+        );
+        if (!plRes.ok) {
+          if (plRes.status === 401 || plRes.status === 403) {
+            setYoutubeAccountSynced(false);
+          }
+          return;
+        }
+        const plJson = (await plRes.json()) as {
+          items?: Array<{
+            id: string;
+            snippet?: {
+              title?: string;
+              channelTitle?: string;
+              thumbnails?: { high?: { url?: string }; medium?: { url?: string } };
+            };
+            contentDetails?: { itemCount?: number };
+          }>;
+        };
+
+        const rawPlaylists = plJson.items || [];
+        const resolvedPlaylists: Playlist[] = [];
+
+        // Fetch YouTube Liked Videos as an auto YouTube Liked Music shelf
+        try {
+          const likesRes = await fetch(
+            'https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&myRating=like&maxResults=25',
+            { headers }
+          );
+          if (likesRes.ok) {
+            const likesJson = (await likesRes.json()) as {
+              items?: Array<{
+                id: string;
+                snippet?: {
+                  title?: string;
+                  channelTitle?: string;
+                  thumbnails?: { high?: { url?: string }; medium?: { url?: string } };
+                };
+                contentDetails?: { duration?: string };
+              }>;
+            };
+            const likedTracks: Track[] = (likesJson.items || [])
+              .filter((v) => v.id && v.snippet?.title)
+              .map((v) => {
+                const dur = parseIsoSeconds(v.contentDetails?.duration);
+                const artist = (v.snippet?.channelTitle || 'YouTube').replace(/ - Topic$/i, '').trim();
+                const title = v.snippet?.title || 'YouTube Video';
+                return {
+                  id: `yt-${v.id}`,
+                  source: 'youtube',
+                  youtubeVideoId: v.id,
+                  title,
+                  artist,
+                  artistId: `yt-artist-${encodeURIComponent(artist.toLowerCase())}`,
+                  album: 'YouTube Liked Music',
+                  duration: dur,
+                  durationFormatted: formatTime(dur),
+                  artworkUrl:
+                    v.snippet?.thumbnails?.high?.url ||
+                    v.snippet?.thumbnails?.medium?.url ||
+                    `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+                  artworkAlt: title,
+                  bpm: null,
+                  dominantColor: '#38bdf8',
+                  secondaryColor: '#cbd5e1',
+                };
+              });
+            if (likedTracks.length > 0) {
+              registerTracks(likedTracks);
+              resolvedPlaylists.push({
+                id: 'yt-liked-music',
+                title: 'YouTube Liked Music',
+                type: 'Playlist',
+                source: 'youtube',
+                subtitle: `YouTube Account · ${user?.displayName || 'Synced'} · ${likedTracks.length} songs`,
+                trackCount: likedTracks.length,
+                artworkUrl: likedTracks[0].artworkUrl,
+                mosaicUrls:
+                  likedTracks.length >= 4 ? likedTracks.slice(0, 4).map((t) => t.artworkUrl) : undefined,
+                artworkAlt: 'YouTube Liked Music',
+                trackIds: likedTracks.map((t) => t.id),
+                tracksMeta: likedTracks,
+                ownerName: user?.displayName || 'YouTube',
+              });
+            }
+          }
+        } catch {
+          // ignore if myRating=like unavailable
+        }
+
+        // Fetch playlist items for user's YouTube playlists
+        await Promise.all(
+          rawPlaylists.slice(0, 12).map(async (pl) => {
+            try {
+              const itemsRes = await fetch(
+                `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&maxResults=30&playlistId=${encodeURIComponent(pl.id)}`,
+                { headers }
+              );
+              if (!itemsRes.ok) return;
+              const itemsJson = (await itemsRes.json()) as {
+                items?: Array<{
+                  snippet?: {
+                    title?: string;
+                    videoOwnerChannelTitle?: string;
+                    channelTitle?: string;
+                    resourceId?: { videoId?: string };
+                    thumbnails?: { high?: { url?: string }; medium?: { url?: string } };
+                  };
+                  contentDetails?: { videoId?: string };
+                }>;
+              };
+
+              const rawItems = (itemsJson.items || []).filter((it) => {
+                const vid = it.contentDetails?.videoId || it.snippet?.resourceId?.videoId;
+                const t = it.snippet?.title || '';
+                return Boolean(vid) && t !== 'Deleted video' && t !== 'Private video';
+              });
+
+              const vidIds = rawItems
+                .map((it) => it.contentDetails?.videoId || it.snippet?.resourceId?.videoId)
+                .filter((id): id is string => Boolean(id));
+
+              const durMap = new Map<string, number>();
+              if (vidIds.length > 0) {
+                const durRes = await fetch(
+                  `https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=${encodeURIComponent(vidIds.slice(0, 50).join(','))}`,
+                  { headers }
+                );
+                if (durRes.ok) {
+                  const durJson = (await durRes.json()) as {
+                    items?: Array<{ id?: string; contentDetails?: { duration?: string } }>;
+                  };
+                  for (const dv of durJson.items || []) {
+                    if (dv.id && dv.contentDetails?.duration) {
+                      durMap.set(dv.id, parseIsoSeconds(dv.contentDetails.duration));
+                    }
+                  }
+                }
+              }
+
+              const plTracks: Track[] = rawItems.map((it) => {
+                const vid = (it.contentDetails?.videoId || it.snippet?.resourceId?.videoId)!;
+                const dur = durMap.get(vid) || 180;
+                const title = it.snippet?.title || 'YouTube Track';
+                const artist = (
+                  it.snippet?.videoOwnerChannelTitle ||
+                  it.snippet?.channelTitle ||
+                  'YouTube'
+                )
+                  .replace(/ - Topic$/i, '')
+                  .trim();
+                return {
+                  id: `yt-${vid}`,
+                  source: 'youtube',
+                  youtubeVideoId: vid,
+                  title,
+                  artist,
+                  artistId: `yt-artist-${encodeURIComponent(artist.toLowerCase())}`,
+                  album: pl.snippet?.title || 'YouTube Playlist',
+                  duration: dur,
+                  durationFormatted: formatTime(dur),
+                  artworkUrl:
+                    it.snippet?.thumbnails?.high?.url ||
+                    it.snippet?.thumbnails?.medium?.url ||
+                    `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
+                  artworkAlt: title,
+                  bpm: null,
+                  dominantColor: '#38bdf8',
+                  secondaryColor: '#cbd5e1',
+                };
+              });
+
+              if (plTracks.length > 0) {
+                registerTracks(plTracks);
+              }
+
+              const plTitle = String(pl.snippet?.title || 'YouTube Playlist').slice(0, 100);
+              const art =
+                plTracks[0]?.artworkUrl ||
+                pl.snippet?.thumbnails?.high?.url ||
+                pl.snippet?.thumbnails?.medium?.url ||
+                '';
+
+              resolvedPlaylists.push({
+                id: `ytpl-${pl.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80)}`,
+                title: plTitle,
+                type: 'Playlist',
+                source: 'youtube',
+                subtitle: `YouTube · ${pl.snippet?.channelTitle || user?.displayName || 'You'} · ${plTracks.length || pl.contentDetails?.itemCount || 0} songs`,
+                trackCount: plTracks.length || pl.contentDetails?.itemCount || 0,
+                artworkUrl: art,
+                mosaicUrls:
+                  plTracks.length >= 4 ? plTracks.slice(0, 4).map((t) => t.artworkUrl) : undefined,
+                artworkAlt: plTitle,
+                trackIds: plTracks.map((t) => t.id),
+                tracksMeta: plTracks,
+                ownerName: pl.snippet?.channelTitle || user?.displayName || 'YouTube',
+              });
+            } catch {
+              // skip unreachable individual playlist
+            }
+          })
+        );
+
+        setYoutubePlaylists(resolvedPlaylists);
+        setYoutubeAccountSynced(true);
+
+        // Mirror synced YouTube playlists to Google Firestore so they persist across reloads!
+        if (user && user.emailVerified && resolvedPlaylists.length > 0) {
+          const batch = writeBatch(db);
+          for (const ypl of resolvedPlaylists.slice(0, 12)) {
+            const safeDocId = ypl.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 120);
+            if (!safeDocId) continue;
+            batch.set(
+              doc(db, 'users', user.uid, 'playlists', safeDocId),
+              {
+                ownerId: user.uid,
+                title: ypl.title.slice(0, 100),
+                type: 'Playlist',
+                source: 'youtube',
+                trackIds: ypl.trackIds.slice(0, 200),
+                tracksMeta: (ypl.tracksMeta || []).slice(0, 120).map(sanitizeTrackMeta),
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+              },
+              { merge: true }
+            );
+          }
+          await batch.commit().catch(() => {});
+        }
+      } finally {
+        setYoutubePlaylistsLoading(false);
+      }
+    },
+    [registerTracks]
+  );
+
+  // Real-time Firestore listener for User Playlists (with tracksMeta hydration) & Active Share Rooms
   useEffect(() => {
-    if (!authReady || !firebaseUser || !firebaseUser.emailVerified) {
+    if (!authReady || !firebaseUser || !firebaseUser.emailVerified || !userDocReady) {
       setAvailableRooms([]);
       return;
     }
@@ -542,28 +837,48 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const unsubPlaylists = onSnapshot(
       qPlaylists,
       (snap) => {
-        if (snap.empty) return;
+        const hydratedFromCloud: Track[] = [];
         const cloudPlaylists: Playlist[] = snap.docs.map((d) => {
           const data = d.data();
           const ids: string[] = Array.isArray(data.trackIds) ? data.trackIds : [];
-          const firstTrack = tracks.find((t) => t.id === ids[0]);
+          const metaList: Track[] = Array.isArray(data.tracksMeta)
+            ? (data.tracksMeta as Track[])
+            : [];
+          if (metaList.length > 0) {
+            hydratedFromCloud.push(...metaList);
+          }
+          const resolveTrack = (id: string) =>
+            metaList.find((t) => t.id === id) || tracks.find((t) => t.id === id);
+
+          const firstTrack = resolveTrack(ids[0]);
           const mosaic = ids
             .slice(0, 4)
-            .map((id) => tracks.find((t) => t.id === id)?.artworkUrl || '')
+            .map((id) => resolveTrack(id)?.artworkUrl || '')
             .filter(Boolean);
+          const source = (data.source as 'hyte' | 'youtube') || 'hyte';
+
           return {
             id: d.id,
             title: String(data.title || 'Untitled Playlist'),
             type: (data.type as Playlist['type']) || 'Playlist',
-            subtitle: `${firebaseUser.displayName || 'You'} · Cloud Synced`,
+            source,
+            subtitle:
+              source === 'youtube'
+                ? `YouTube · ${firebaseUser.displayName || 'Google'} · ${ids.length} songs`
+                : `Google Synced · ${firebaseUser.displayName || 'You'} · ${ids.length} songs`,
             trackCount: ids.length,
             artworkUrl: firstTrack?.artworkUrl || '',
             mosaicUrls: mosaic.length >= 4 ? mosaic : undefined,
             artworkAlt: String(data.title || 'Playlist'),
             trackIds: ids,
+            tracksMeta: metaList,
             ownerName: firebaseUser.displayName || 'You',
           };
         });
+
+        if (hydratedFromCloud.length > 0) {
+          registerTracks(hydratedFromCloud);
+        }
         setPlaylists(cloudPlaylists);
       },
       (err) => {
@@ -966,7 +1281,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     activityLogs,
   ]);
 
-  // Playback Actions backed by LiveAudioEngine
+  // Playback Actions backed by LiveAudioEngine (always resolves full-length YouTube audio first!)
+  const playRequestSeqRef = useRef(0);
   const playTrack = useCallback(
     (trackOrId: Track | string, startTime = 0) => {
       const target =
@@ -975,6 +1291,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           : trackOrId;
       if (!target) return;
 
+      const seq = ++playRequestSeqRef.current;
       registerTracks([target]);
       setCurrentTrackId(target.id);
       setCurrentTime(startTime);
@@ -982,12 +1299,58 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setIsPlaying(true);
 
       setPlayHistory((prev) => [target, ...prev.filter((t) => t.id !== target.id)].slice(0, 18));
-      void audioEngine.playTrack(target, startTime, true);
       void appendActivityLog(
         'Played Live Track',
         target.title,
         `${target.artist}${target.bpm ? ` · ${target.bpm} BPM` : ''}`
       );
+
+      if (target.youtubeVideoId) {
+        void audioEngine.playTrack(target, startTime, true);
+        return;
+      }
+
+      // Resolve full-length YouTube song automatically so user never gets stuck on a 30s preview!
+      (async () => {
+        try {
+          const params = new URLSearchParams({
+            title: target.title,
+            artist: target.artist,
+            duration: String(target.duration || 0),
+          });
+          const res = await fetch(`/api/youtube/resolve?${params.toString()}`);
+          if (seq !== playRequestSeqRef.current) return;
+          if (res.ok) {
+            const data = (await res.json()) as {
+              ok: boolean;
+              youtubeVideoId?: string;
+              duration?: number;
+              durationFormatted?: string;
+            };
+            if (data.ok && data.youtubeVideoId) {
+              const fullDur =
+                data.duration && data.duration >= 55 ? data.duration : target.duration;
+              const resolvedTrack: Track = {
+                ...target,
+                youtubeVideoId: data.youtubeVideoId,
+                duration: fullDur,
+                durationFormatted: data.durationFormatted || target.durationFormatted,
+              };
+              registerTracks([resolvedTrack]);
+              setTrendingTracks((prev) =>
+                prev.map((t) => (t.id === target.id ? resolvedTrack : t))
+              );
+              setPlaybackDuration(fullDur || 180);
+              void audioEngine.playTrack(resolvedTrack, startTime, true);
+              return;
+            }
+          }
+        } catch {
+          // fallback to streamUrl below
+        }
+        if (seq !== playRequestSeqRef.current) return;
+        void audioEngine.playTrack(target, startTime, true);
+      })();
     },
     [tracks, registerTracks, appendActivityLog]
   );
@@ -1125,7 +1488,41 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return audioEngine.getFrequencyBins(count);
   }, []);
 
-  // Auth Actions
+  // Auth & Playlist Sync Actions
+  const syncGoogleAndYouTubePlaylists = useCallback(
+    async (interactive = false) => {
+      let token = getGoogleAccessToken();
+      let activeUser = firebaseUser;
+
+      if (!token && interactive) {
+        try {
+          const cred = await signInWithGooglePopup();
+          activeUser = cred.user;
+          token = getGoogleAccessToken();
+          setIsGuest(false);
+          setHasCompletedSetup(true);
+        } catch (err) {
+          showToast(err instanceof Error ? err.message : 'Google Sign-In cancelled');
+          return;
+        }
+      }
+
+      if (token) {
+        await syncYouTubePlaylistsWithToken(token, activeUser);
+        showToast('Synced Google Account & YouTube Playlists');
+        return;
+      }
+
+      if (activeUser && activeUser.emailVerified) {
+        await restoreCloudBackup();
+      } else {
+        showToast('Sign in with Google to sync Google & YouTube Playlists');
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [firebaseUser, syncYouTubePlaylistsWithToken, showToast]
+  );
+
   const signInWithGoogle = useCallback(async () => {
     try {
       const cred = await signInWithGooglePopup();
@@ -1136,12 +1533,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       void appendActivityLog(
         'Google Sign-In',
         'Account Connected',
-        'Cloud sync & Share hosting unlocked'
+        'Google Cloud & YouTube playlist sync unlocked'
       );
+      const token = getGoogleAccessToken();
+      if (token) {
+        void syncYouTubePlaylistsWithToken(token, cred.user);
+      }
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Google Sign-In cancelled');
     }
-  }, [activeView, appendActivityLog, showToast]);
+  }, [activeView, appendActivityLog, showToast, syncYouTubePlaylistsWithToken]);
 
   const continueAsGuest = useCallback(() => {
     setIsGuest(true);
@@ -1251,36 +1652,41 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [currentTrack, tracks, showToast]
   );
 
-  // Playlists
+  // Playlists (with tracksMeta persistence so Google Cloud playlists restore completely across reloads)
   const createPlaylist = useCallback(
     async (title: string) => {
       const clean = title.trim().slice(0, 100);
       if (!clean) return;
       const id = `pl-${Date.now()}`;
-      const seedIds = currentTrack ? [currentTrack.id] : [];
+      const seedTracks = currentTrack ? [currentTrack] : [];
+      const seedIds = seedTracks.map((t) => t.id);
       const newPl: Playlist = {
         id,
         title: clean,
         type: 'Playlist',
-        subtitle: firebaseUser ? `${firebaseUser.displayName || 'You'} · Cloud Synced` : 'Guest · Local',
+        source: 'hyte',
+        subtitle: firebaseUser ? `Google Synced · ${firebaseUser.displayName || 'You'} · ${seedIds.length} songs` : 'Guest · Local',
         trackCount: seedIds.length,
         artworkUrl: currentTrack?.artworkUrl || '',
         artworkAlt: clean,
         trackIds: seedIds,
+        tracksMeta: seedTracks,
         ownerName: firebaseUser?.displayName || 'Guest',
       };
       setPlaylists((prev) => [newPl, ...prev]);
       showToast(`Created playlist "${clean}"`);
       void appendActivityLog('Created Playlist', clean, `${seedIds.length} track(s)`);
 
-      if (firebaseUser && firebaseUser.emailVerified) {
+      if (firebaseUser && firebaseUser.emailVerified && userDocReady) {
         const path = `users/${firebaseUser.uid}/playlists/${id}`;
         try {
           await setDoc(doc(db, 'users', firebaseUser.uid, 'playlists', id), {
             ownerId: firebaseUser.uid,
             title: clean,
             type: 'Playlist',
+            source: 'hyte',
             trackIds: seedIds,
+            tracksMeta: seedTracks.map(sanitizeTrackMeta),
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           });
@@ -1289,34 +1695,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
       }
     },
-    [firebaseUser, currentTrack, showToast, appendActivityLog]
+    [firebaseUser, userDocReady, currentTrack, showToast, appendActivityLog]
   );
 
   const addTrackToPlaylist = useCallback(
     async (playlistId: string, track: Track) => {
       registerTracks([track]);
       let updatedIds: string[] = [];
+      let updatedMeta: Track[] = [];
       setPlaylists((prev) =>
         prev.map((pl) => {
           if (pl.id !== playlistId) return pl;
           if (pl.trackIds.includes(track.id)) {
             updatedIds = pl.trackIds;
+            updatedMeta = pl.tracksMeta || [];
             return pl;
           }
           updatedIds = [...pl.trackIds, track.id].slice(0, 200);
+          const baseMeta = pl.tracksMeta || [];
+          updatedMeta = [...baseMeta.filter((m) => m.id !== track.id), track].slice(0, 200);
           return {
             ...pl,
             trackIds: updatedIds,
+            tracksMeta: updatedMeta,
             trackCount: updatedIds.length,
             artworkUrl: pl.artworkUrl || track.artworkUrl,
           };
         })
       );
       showToast(`Added "${track.title}" to playlist`);
-      if (firebaseUser && firebaseUser.emailVerified && updatedIds.length > 0) {
+      if (firebaseUser && firebaseUser.emailVerified && userDocReady && updatedIds.length > 0) {
         try {
           await updateDoc(doc(db, 'users', firebaseUser.uid, 'playlists', playlistId), {
             trackIds: updatedIds,
+            tracksMeta: updatedMeta.map(sanitizeTrackMeta),
             updatedAt: serverTimestamp(),
           });
         } catch {
@@ -1324,7 +1736,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
       }
     },
-    [firebaseUser, registerTracks, showToast]
+    [firebaseUser, userDocReady, registerTracks, showToast]
   );
 
   // Live Multi-Source Search Proxy
@@ -1895,13 +2307,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       for (const pl of playlists.filter((p) => p.type === 'Playlist').slice(0, 20)) {
         const ref = doc(db, 'users', uid, 'playlists', pl.id);
+        const resolvedMeta =
+          pl.tracksMeta && pl.tracksMeta.length > 0
+            ? pl.tracksMeta
+            : pl.trackIds
+                .map((id) => tracks.find((t) => t.id === id))
+                .filter((t): t is Track => Boolean(t));
         batch.set(
           ref,
           {
             ownerId: uid,
             title: pl.title.slice(0, 100),
             type: pl.type,
+            source: pl.source || 'hyte',
             trackIds: pl.trackIds.slice(0, 200),
+            tracksMeta: resolvedMeta.slice(0, 120).map(sanitizeTrackMeta),
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           },
@@ -1929,6 +2349,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     providers,
     likedTrackIds,
     playlists,
+    tracks,
     showToast,
     appendActivityLog,
   ]);
@@ -1955,21 +2376,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         query(collection(db, `users/${uid}/playlists`), where('ownerId', '==', uid))
       );
       if (!plSnap.empty) {
+        const hydrated: Track[] = [];
         const restored: Playlist[] = plSnap.docs.map((d) => {
           const data = d.data();
           const ids: string[] = Array.isArray(data.trackIds) ? data.trackIds : [];
-          const first = tracks.find((t) => t.id === ids[0]);
+          const metaList: Track[] = Array.isArray(data.tracksMeta)
+            ? (data.tracksMeta as Track[])
+            : [];
+          if (metaList.length > 0) hydrated.push(...metaList);
+          const first = metaList.find((t) => t.id === ids[0]) || tracks.find((t) => t.id === ids[0]);
+          const source = (data.source as 'hyte' | 'youtube') || 'hyte';
           return {
             id: d.id,
             title: String(data.title || 'Restored Playlist'),
             type: (data.type as Playlist['type']) || 'Playlist',
-            subtitle: `${firebaseUser.displayName || 'You'} · Restored`,
+            source,
+            subtitle:
+              source === 'youtube'
+                ? `YouTube · ${firebaseUser.displayName || 'Google'} · ${ids.length} songs`
+                : `Google Synced · ${firebaseUser.displayName || 'You'} · ${ids.length} songs`,
             trackCount: ids.length,
             artworkUrl: first?.artworkUrl || '',
             artworkAlt: String(data.title || 'Restored Playlist'),
             trackIds: ids,
+            tracksMeta: metaList,
           };
         });
+        if (hydrated.length > 0) registerTracks(hydrated);
         setPlaylists(restored);
       }
       setLastBackupLabel('Restored from Cloud just now');
@@ -1977,7 +2410,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch (err) {
       handleFirestoreError(err, OperationType.GET, `users/${uid}`);
     }
-  }, [isGuest, firebaseUser, tracks, showToast]);
+  }, [isGuest, firebaseUser, tracks, registerTracks, showToast]);
 
   const resetPreferences = useCallback(() => {
     setThemeIdState('glacier');
@@ -2022,6 +2455,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     playHistory,
     knownArtists,
     playlists,
+    youtubePlaylists,
+    youtubePlaylistsLoading,
+    youtubeAccountSynced,
+    syncGoogleAndYouTubePlaylists,
     createPlaylist,
     addTrackToPlaylist,
     currentTrack,

@@ -8,7 +8,22 @@ const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({ prompt: 'select_account' });
+googleProvider.addScope('https://www.googleapis.com/auth/youtube.readonly');
+googleProvider.setCustomParameters({
+  prompt: 'select_account',
+  include_granted_scopes: 'true',
+});
+
+// Stored strictly in memory (never in localStorage or sessionStorage)
+let inMemoryGoogleAccessToken: string | null = null;
+
+export function getGoogleAccessToken(): string | null {
+  return inMemoryGoogleAccessToken;
+}
+
+export function clearGoogleAccessToken(): void {
+  inMemoryGoogleAccessToken = null;
+}
 
 export enum OperationType {
   CREATE = 'create',
@@ -75,9 +90,15 @@ export async function testFirestoreConnection(): Promise<boolean> {
 }
 
 export async function signInWithGooglePopup() {
-  return signInWithPopup(auth, googleProvider);
+  const result = await signInWithPopup(auth, googleProvider);
+  const credential = GoogleAuthProvider.credentialFromResult(result);
+  if (credential?.accessToken) {
+    inMemoryGoogleAccessToken = credential.accessToken;
+  }
+  return result;
 }
 
 export async function signOutFirebase() {
+  inMemoryGoogleAccessToken = null;
   return signOut(auth);
 }

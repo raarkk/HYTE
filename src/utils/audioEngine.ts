@@ -68,6 +68,7 @@ class LiveAudioEngine {
   private muted = false;
   private pendingSeek: number | null = null;
   private currentStreamFallbackUrl: string | null = null;
+  private activeTrackRef: Track | null = null;
 
   public setCallbacks(cb: AudioCallbacks) {
     this.callbacks = cb;
@@ -180,8 +181,12 @@ class LiveAudioEngine {
             autoplay: 0,
             controls: 0,
             disablekb: 1,
+            enablejsapi: 1,
+            fs: 0,
+            modestbranding: 1,
             playsinline: 1,
             rel: 0,
+            origin: window.location.origin,
           },
           events: {
             onReady: (e) => {
@@ -196,6 +201,13 @@ class LiveAudioEngine {
               if (!PS) return;
               if (e.data === PS.PLAYING) {
                 this.callbacks?.onStateChange(true);
+                try {
+                  const cur = this.ytPlayer?.getCurrentTime() || 0;
+                  const dur = this.ytPlayer?.getDuration() || 0;
+                  if (dur > 0) this.callbacks?.onTimeUpdate(cur, dur);
+                } catch {
+                  // ignore
+                }
                 this.startYtPoller();
               } else if (e.data === PS.PAUSED) {
                 this.callbacks?.onStateChange(false);
@@ -208,6 +220,12 @@ class LiveAudioEngine {
             onError: () => {
               if (this.mode !== 'youtube') return;
               this.stopYtPoller();
+              const fallbackStream = this.activeTrackRef?.streamUrl;
+              if (fallbackStream) {
+                void this.startHtml5Stream(fallbackStream, 0, true);
+                this.callbacks?.onError('YouTube embed restricted — playing fallback audio preview');
+                return;
+              }
               this.callbacks?.onStateChange(false);
               this.callbacks?.onError('YouTube stream blocked playback; try another search match');
             },
@@ -250,7 +268,7 @@ class LiveAudioEngine {
       } catch {
         // ignore transient player read
       }
-    }, 200);
+    }, 100);
   }
 
   private stopYtPoller() {
@@ -262,6 +280,7 @@ class LiveAudioEngine {
 
   public async playTrack(track: Track, startTime = 0, autoplay = true): Promise<void> {
     this.stopCurrent();
+    this.activeTrackRef = track;
 
     // Prefer full-length YouTube IFrame playback when track has a YouTube videoId
     if (track.youtubeVideoId) {
@@ -373,9 +392,13 @@ class LiveAudioEngine {
     const safe = Math.max(0, seconds);
     if (this.mode === 'youtube' && this.ytPlayer) {
       this.ytPlayer.seekTo(safe, true);
+      const dur = this.ytPlayer.getDuration() || this.activeTrackRef?.duration || 0;
+      if (dur > 0) this.callbacks?.onTimeUpdate(safe, dur);
     } else if (this.mode === 'html5' && this.audioEl) {
       const dur = Number.isFinite(this.audioEl.duration) ? this.audioEl.duration : safe;
-      this.audioEl.currentTime = Math.min(dur, safe);
+      const clamped = Math.min(dur, safe);
+      this.audioEl.currentTime = clamped;
+      this.callbacks?.onTimeUpdate(clamped, dur);
     }
   }
 
