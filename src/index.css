@@ -2,10 +2,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Syne", "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-body: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-lyrics: "Bricolage Grotesque", "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Outfit", "Plus Jakarta Sans", "Noto Sans KR", "Noto Sans JP", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Plus Jakarta Sans", "Outfit", "Noto Sans KR", "Noto Sans JP", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-lyrics: "Bricolage Grotesque", "Outfit", "Noto Sans KR", "Noto Sans JP", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Noto Sans KR", "Noto Sans JP", ui-monospace, SFMono-Regular, monospace;
 
   --color-background: var(--theme-background);
   --color-surface: var(--theme-surface);
@@ -27,7 +27,34 @@
 }
 
 :root {
-  /* Native Blue & Silver Default ("glacier") */
+  /* Raarkk Default Black & Silver Glassmorphic Theme */
+  --theme-background: #060608;
+  --theme-surface: #0e0f13;
+  --theme-surface-low: #090a0d;
+  --theme-surface-high: #171920;
+  --theme-surface-highest: #222630;
+  --theme-on-surface: #f8fafc;
+  --theme-on-surface-variant: #a1a8b5;
+  --theme-primary: #e2e8f0;
+  --theme-on-primary: #090a0d;
+  --theme-primary-container: #242934;
+  --theme-secondary: #cbd5e1;
+  --color-silver: #cbd5e1;
+  --theme-secondary-container: #1b1e26;
+  --theme-tertiary: #f1f5f9;
+  --theme-tertiary-container: #2a2f3c;
+  --theme-outline: rgba(226, 232, 240, 0.22);
+  --theme-outline-variant: rgba(203, 213, 225, 0.12);
+
+  /* Adaptive Album-Cover Palette */
+  --adaptive-primary: #e2e8f0;
+  --adaptive-secondary: #94a3b8;
+  --adaptive-glow-1: rgba(203, 213, 225, 0.14);
+  --adaptive-glow-2: rgba(148, 163, 184, 0.10);
+  --adaptive-tint-bg: rgba(12, 14, 20, 0.94);
+}
+
+:root[data-theme="glacier"] {
   --theme-background: #090c14;
   --theme-surface: #0f1524;
   --theme-surface-low: #0c101b;
@@ -39,17 +66,11 @@
   --theme-on-primary: #06283d;
   --theme-primary-container: #0c3b5e;
   --theme-secondary: #cbd5e1;
-  --color-silver: #cbd5e1;
   --theme-secondary-container: #1e293b;
   --theme-tertiary: #bae6fd;
   --theme-tertiary-container: #10324a;
   --theme-outline: rgba(203, 213, 225, 0.24);
   --theme-outline-variant: rgba(148, 163, 184, 0.14);
-
-  /* Adaptive Album-Cover Glow Defaults */
-  --adaptive-primary: #38bdf8;
-  --adaptive-glow-1: rgba(56, 189, 248, 0.24);
-  --adaptive-glow-2: rgba(192, 216, 232, 0.16);
 }
 
 :root[data-theme="obsidian"] {
@@ -80,13 +101,13 @@
   --theme-surface-highest: #cbd5e1;
   --theme-on-surface: #0f172a;
   --theme-on-surface-variant: #475569;
-  --theme-primary: #0284c7;
+  --theme-primary: #1e293b;
   --theme-on-primary: #ffffff;
-  --theme-primary-container: #e0f2fe;
+  --theme-primary-container: #e2e8f0;
   --theme-secondary: #475569;
   --theme-secondary-container: #e2e8f0;
-  --theme-tertiary: #0369a1;
-  --theme-tertiary-container: #bae6fd;
+  --theme-tertiary: #334155;
+  --theme-tertiary-container: #cbd5e1;
   --theme-outline: rgba(15, 23, 42, 0.18);
   --theme-outline-variant: rgba(15, 23, 42, 0.10);
 }
@@ -224,36 +245,318 @@
   --theme-outline-variant: rgba(228, 228, 231, 0.11);
 }
 
-/* Spinning Geometric Diamond behind Album Art — stops when paused */
-@keyframes diamond-spin {
+/* Frosted Black & Silver Glassmorphism Primitives */
+.glass-panel {
+  background: rgba(14, 16, 22, 0.72);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid rgba(226, 232, 240, 0.14);
+}
+
+.glass-card {
+  background: rgba(20, 23, 31, 0.58);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  border: 1px solid rgba(226, 232, 240, 0.11);
+}
+
+.player-frosted-backdrop {
+  backdrop-filter: blur(68px) saturate(175%) brightness(0.74);
+  -webkit-backdrop-filter: blur(68px) saturate(175%) brightness(0.74);
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(12, 14, 20, 0.45) 54%,
+    rgba(6, 8, 12, 0.70) 100%
+  );
+}
+
+:root:not(.dark) .glass-panel {
+  background: rgba(255, 255, 255, 0.80);
+  border: 1px solid rgba(15, 23, 42, 0.11);
+}
+
+:root:not(.dark) .glass-card {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+}
+
+/* TV 4-Way D-Pad Focus Visibility */
+.dpad-focus:focus-visible,
+[data-tv-focusable="true"]:focus-visible {
+  outline: 2.5px solid var(--theme-primary, #f1f5f9) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(226, 232, 240, 0.24) !important;
+}
+
+/* Random Spinning Geometric Shapes behind Album Art */
+@keyframes shape-spin {
   0% {
     transform: rotate(0deg) scale(1);
   }
   50% {
-    transform: rotate(180deg) scale(1.04);
+    transform: rotate(180deg) scale(1.045);
   }
   100% {
     transform: rotate(360deg) scale(1);
   }
 }
 
-.diamond-spin-active {
-  animation: diamond-spin 14s linear infinite;
+.diamond-spin-active,
+.shape-spin-active {
+  animation: shape-spin 14s linear infinite;
   animation-play-state: running;
+  will-change: transform;
 }
 
-.diamond-spin-paused {
-  animation: diamond-spin 14s linear infinite;
+.diamond-spin-paused,
+.shape-spin-paused {
+  animation: shape-spin 14s linear infinite;
   animation-play-state: paused;
+}
+
+@keyframes shape-counter-spin {
+  0% {
+    transform: rotate(360deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(0.975);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.shape-counter-active {
+  animation: shape-counter-spin 22s linear infinite;
+  animation-play-state: running;
+  will-change: transform;
+}
+
+.shape-counter-paused {
+  animation: shape-counter-spin 22s linear infinite;
+  animation-play-state: paused;
+}
+
+/* Song-matched Album Cover Visual Effects */
+@keyframes cover-beat-wave {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.72;
+  }
+  65% {
+    opacity: 0.28;
+  }
+  100% {
+    transform: scale(1.26);
+    opacity: 0;
+  }
+}
+
+@keyframes cover-aurora-rotate {
+  0% {
+    transform: rotate(0deg) scale(1.03);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.09);
+  }
+  100% {
+    transform: rotate(360deg) scale(1.03);
+  }
+}
+
+@keyframes cover-bokeh-twinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.25);
+  }
+}
+
+.cover-fx-beat-ring {
+  animation: cover-beat-wave calc(var(--beat-duration, 0.6s) * 2) cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.cover-fx-beat-ring-delay {
+  animation: cover-beat-wave calc(var(--beat-duration, 0.6s) * 2) cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation-delay: calc(var(--beat-duration, 0.6s) * 1);
+  will-change: transform, opacity;
+}
+
+.cover-fx-aurora {
+  animation: cover-aurora-rotate 11s linear infinite;
+  will-change: transform;
+}
+
+.cover-fx-prism {
+  animation: cover-aurora-rotate 9s linear infinite;
+  will-change: transform;
+}
+
+.cover-fx-specular {
+  animation: cover-aurora-rotate 7.5s linear infinite;
+  will-change: transform;
+}
+
+.cover-fx-bokeh {
+  animation: cover-bokeh-twinkle 2.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.cover-fx-paused {
+  animation-play-state: paused !important;
+}
+
+/* GPU-composited Moving Color Glow Mesh for Fullscreen Player & Lyrics Stage */
+@keyframes player-glow-drift-a {
+  0%, 100% {
+    transform: translate3d(-12%, -10%, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(22%, 8%, 0) scale(1.12);
+  }
+  66% {
+    transform: translate3d(4%, 24%, 0) scale(0.95);
+  }
+}
+
+@keyframes player-glow-drift-b {
+  0%, 100% {
+    transform: translate3d(14%, 12%, 0) scale(1.06);
+  }
+  33% {
+    transform: translate3d(-16%, 20%, 0) scale(0.94);
+  }
+  66% {
+    transform: translate3d(-6%, -14%, 0) scale(1.1);
+  }
+}
+
+@keyframes player-glow-drift-c {
+  0%, 100% {
+    transform: translate3d(0%, 0%, 0) scale(0.96);
+  }
+  50% {
+    transform: translate3d(-14%, -16%, 0) scale(1.14);
+  }
+}
+
+.player-glow-a {
+  animation: player-glow-drift-a 19s ease-in-out infinite;
+  will-change: transform;
+}
+
+.player-glow-b {
+  animation: player-glow-drift-b 23s ease-in-out infinite;
+  will-change: transform;
+}
+
+.player-glow-c {
+  animation: player-glow-drift-c 27s ease-in-out infinite;
+  will-change: transform;
+}
+
+.player-glow-paused {
+  animation-play-state: paused !important;
+}
+
+/* Always-moving Dual Shifting Color Rings around Album Cover (persists in Low Power & TV Mode) */
+@keyframes album-dual-ring-cw {
+  0% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.82;
+  }
+  50% {
+    transform: rotate(180deg) scale(1.055);
+    opacity: 0.98;
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+    opacity: 0.82;
+  }
+}
+
+@keyframes album-dual-ring-ccw {
+  0% {
+    transform: rotate(360deg) scale(1.03);
+    opacity: 0.68;
+  }
+  50% {
+    transform: rotate(180deg) scale(0.98);
+    opacity: 0.92;
+  }
+  100% {
+    transform: rotate(0deg) scale(1.03);
+    opacity: 0.68;
+  }
+}
+
+.album-dual-ring-outer {
+  animation: album-dual-ring-cw 8.5s linear infinite;
+  will-change: transform, opacity;
+}
+
+.album-dual-ring-inner {
+  animation: album-dual-ring-ccw 12.5s linear infinite;
+  will-change: transform, opacity;
+}
+
+/* Smooth Word-By-Word left-to-right sweep fill */
+.wbw-word {
+  display: inline-block;
+  background-image: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #ffffff var(--word-progress, 0%),
+    rgba(248, 250, 252, 0.34) var(--word-progress, 0%),
+    rgba(248, 250, 252, 0.34) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease;
+}
+
+.wbw-word-active {
+  transform: translate3d(0, -1px, 0) scale(1.025);
+  filter: drop-shadow(0 0 12px var(--adaptive-glow-1, rgba(255, 255, 255, 0.35)));
+}
+
+/* Smooth Line-by-Line focus spring */
+.lbl-line-transition {
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 360ms ease,
+    filter 360ms ease,
+    color 360ms ease;
+}
+
+/* Smooth whole-line progress sweep for LRC tracks without invented word timestamps */
+.lbl-line-sweep {
+  background-image: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #ffffff var(--line-progress, 100%),
+    rgba(248, 250, 252, 0.56) var(--line-progress, 100%),
+    rgba(248, 250, 252, 0.56) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px var(--adaptive-glow-1, rgba(255, 255, 255, 0.25)));
 }
 
 @keyframes beat-pulse {
   0%, 100% {
     transform: scale(1);
-    opacity: 0.72;
+    opacity: 0.78;
   }
   25% {
-    transform: scale(1.06);
+    transform: scale(1.045);
     opacity: 1;
   }
 }
@@ -273,26 +576,12 @@
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(24px, -18px, 0) scale(1.06);
+    transform: translate3d(20px, -14px, 0) scale(1.04);
   }
 }
 
 .ambient-orb {
   animation: ambient-float 16s ease-in-out infinite;
-}
-
-@keyframes eq-bar {
-  0%, 100% {
-    transform: scaleY(0.28);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-.eq-bar-anim {
-  transform-origin: bottom;
-  animation: eq-bar 0.75s ease-in-out infinite;
 }
 
 @keyframes vinyl-spin {
@@ -314,26 +603,84 @@
   animation-play-state: paused;
 }
 
-/* Battery Saver & Reduced Motion kill expensive animations and heavy blurs */
-:root[data-battery-saver="true"] .ambient-orb,
-:root[data-battery-saver="true"] .diamond-spin-active,
-:root[data-battery-saver="true"] .vinyl-spin-active,
-:root[data-battery-saver="true"] .beat-pulse-active,
-:root[data-battery-saver="true"] .eq-bar-anim {
-  animation-play-state: paused !important;
+/* TV / Performance Mode & Battery Saver strip heavy blurs & continuous GPU shaders */
+:root[data-performance-mode="true"] .ambient-orb,
+:root[data-battery-saver="true"] .ambient-orb {
+  display: none !important;
 }
 
+:root[data-performance-mode="true"] .diamond-spin-active,
+:root[data-performance-mode="true"] .shape-spin-active,
+:root[data-performance-mode="true"] .shape-counter-active,
+:root[data-performance-mode="true"] .cover-fx-beat-ring,
+:root[data-performance-mode="true"] .cover-fx-beat-ring-delay,
+:root[data-performance-mode="true"] .cover-fx-aurora,
+:root[data-performance-mode="true"] .cover-fx-prism,
+:root[data-performance-mode="true"] .cover-fx-specular,
+:root[data-performance-mode="true"] .cover-fx-bokeh,
+:root[data-performance-mode="true"] .vinyl-spin-active,
+:root[data-performance-mode="true"] .beat-pulse-active,
+:root[data-performance-mode="true"] .player-glow-a,
+:root[data-performance-mode="true"] .player-glow-b,
+:root[data-performance-mode="true"] .player-glow-c,
+:root[data-battery-saver="true"] .diamond-spin-active,
+:root[data-battery-saver="true"] .shape-spin-active,
+:root[data-battery-saver="true"] .shape-counter-active,
+:root[data-battery-saver="true"] .cover-fx-beat-ring,
+:root[data-battery-saver="true"] .cover-fx-beat-ring-delay,
+:root[data-battery-saver="true"] .cover-fx-aurora,
+:root[data-battery-saver="true"] .cover-fx-prism,
+:root[data-battery-saver="true"] .cover-fx-specular,
+:root[data-battery-saver="true"] .cover-fx-bokeh,
+:root[data-battery-saver="true"] .vinyl-spin-active,
+:root[data-battery-saver="true"] .beat-pulse-active,
+:root[data-battery-saver="true"] .player-glow-a,
+:root[data-battery-saver="true"] .player-glow-b,
+:root[data-battery-saver="true"] .player-glow-c {
+  animation: none !important;
+}
+
+:root[data-performance-mode="true"] .glass-panel,
+:root[data-performance-mode="true"] .glass-card,
+:root[data-performance-mode="true"] .backdrop-blur-md,
+:root[data-performance-mode="true"] .backdrop-blur-lg,
+:root[data-performance-mode="true"] .backdrop-blur-xl,
+:root[data-performance-mode="true"] .backdrop-blur-2xl,
+:root[data-battery-saver="true"] .glass-panel,
+:root[data-battery-saver="true"] .glass-card,
 :root[data-battery-saver="true"] .backdrop-blur-xl,
 :root[data-battery-saver="true"] .backdrop-blur-2xl {
   backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:root[data-performance-mode="true"] .player-frosted-backdrop,
+:root[data-battery-saver="true"] .player-frosted-backdrop {
+  backdrop-filter: blur(32px) saturate(140%) brightness(0.74) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(140%) brightness(0.74) !important;
+}
+
+:root[data-performance-mode="true"] .glass-panel,
+:root[data-performance-mode="true"] .glass-card {
+  background: rgba(15, 17, 22, 0.94) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ambient-orb,
   .diamond-spin-active,
+  .shape-spin-active,
+  .shape-counter-active,
+  .cover-fx-beat-ring,
+  .cover-fx-beat-ring-delay,
+  .cover-fx-aurora,
+  .cover-fx-prism,
+  .cover-fx-specular,
+  .cover-fx-bokeh,
   .vinyl-spin-active,
   .beat-pulse-active,
-  .eq-bar-anim {
+  .player-glow-a,
+  .player-glow-b,
+  .player-glow-c {
     animation: none !important;
   }
 }
@@ -345,5 +692,321 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* ============================================================================
+   HIDDEN /noescape MONOCHROME CRT GLITCH TAKEOVER
+   Keeps UI navigable while corrupting colors (B&W + Blood), animations, hover,
+   clicks, album covers, icons, spinning shapes, and LBL/WBW lyrics.
+   ============================================================================ */
+
+:root.no-escape-mode {
+  --theme-background: #030303 !important;
+  --theme-surface: #090909 !important;
+  --theme-surface-low: #050505 !important;
+  --theme-surface-high: #141414 !important;
+  --theme-surface-highest: #242424 !important;
+  --theme-on-surface: #f5f5f5 !important;
+  --theme-on-surface-variant: #9ca3af !important;
+  --theme-primary: #ffffff !important;
+  --theme-on-primary: #050505 !important;
+  --theme-primary-container: #1c1c1c !important;
+  --theme-secondary: #d4d4d4 !important;
+  --theme-secondary-container: #171717 !important;
+  --theme-tertiary: #ffffff !important;
+  --theme-tertiary-container: #262626 !important;
+  --theme-outline: rgba(255, 255, 255, 0.34) !important;
+  --theme-outline-variant: rgba(255, 255, 255, 0.18) !important;
+  --adaptive-primary: #ffffff !important;
+  --adaptive-secondary: #737373 !important;
+  --adaptive-glow-1: rgba(255, 255, 255, 0.24) !important;
+  --adaptive-glow-2: rgba(212, 212, 212, 0.14) !important;
+  --adaptive-tint-bg: rgba(5, 5, 5, 0.96) !important;
+}
+
+:root.no-escape-mode body {
+  background-color: #020202 !important;
+  color: #f4f4f5 !important;
+}
+
+@keyframes noescape-spin-glitch {
+  0% {
+    transform: rotate(0deg) scale(1) skew(0deg, 0deg);
+    opacity: 0.92;
+  }
+  12% {
+    transform: rotate(42deg) scale(1.06) skew(3deg, -2deg);
+    opacity: 0.72;
+  }
+  23% {
+    transform: rotate(31deg) scale(0.95) translate3d(-4px, 2px, 0);
+    opacity: 1;
+  }
+  39% {
+    transform: rotate(148deg) scale(1.09) skew(-4deg, 1deg);
+    opacity: 0.58;
+  }
+  51% {
+    transform: rotate(125deg) scale(0.98) translate3d(5px, -3px, 0);
+    opacity: 0.95;
+  }
+  68% {
+    transform: rotate(260deg) scale(1.04) skew(2deg, 3deg);
+    opacity: 0.68;
+  }
+  81% {
+    transform: rotate(238deg) scale(0.94) translate3d(-3px, 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(360deg) scale(1) skew(0deg, 0deg);
+    opacity: 0.92;
+  }
+}
+
+@keyframes noescape-fx-glitch {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+    filter: grayscale(1) contrast(1.45);
+    opacity: 0.85;
+  }
+  20% {
+    transform: rotate(62deg) scale(1.12) translate3d(-5px, 2px, 0);
+    opacity: 0.35;
+  }
+  40% {
+    transform: rotate(45deg) scale(0.88) translate3d(6px, -3px, 0);
+    filter: grayscale(1) contrast(2) invert(1);
+    opacity: 0.95;
+  }
+  65% {
+    transform: rotate(210deg) scale(1.08);
+    opacity: 0.45;
+  }
+  82% {
+    transform: rotate(185deg) scale(0.94) translate3d(-3px, 4px, 0);
+    opacity: 0.9;
+  }
+}
+
+@keyframes noescape-glow-glitch {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  19% {
+    transform: translate3d(18%, -10%, 0) scale(1.15);
+    opacity: 0.35;
+  }
+  37% {
+    transform: translate3d(-22%, 14%, 0) scale(0.85);
+    opacity: 0.95;
+  }
+  58% {
+    transform: translate3d(12%, 18%, 0) scale(1.08);
+    opacity: 0.25;
+  }
+  79% {
+    transform: translate3d(-14%, -16%, 0) scale(0.92);
+    opacity: 0.88;
+  }
+}
+
+@keyframes noescape-art-jitter {
+  0%, 84%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: grayscale(100%) contrast(1.38) brightness(0.94);
+    clip-path: inset(0 0 0 0);
+  }
+  86% {
+    transform: translate3d(-4px, 1px, 0) skewX(3deg);
+    filter: grayscale(100%) contrast(1.85) invert(0.12);
+    clip-path: inset(8% 0 14% 0);
+  }
+  89% {
+    transform: translate3d(5px, -2px, 0) skewX(-4deg);
+    filter: grayscale(100%) contrast(2.1) invert(0.92);
+    clip-path: inset(28% 0 6% 0);
+  }
+  92% {
+    transform: translate3d(-2px, 0, 0);
+    filter: grayscale(100%) contrast(1.5);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes noescape-icon-glitch {
+  0%, 88%, 100% {
+    transform: translate3d(0, 0, 0) skew(0deg);
+    filter: grayscale(100%) contrast(1.35);
+  }
+  90% {
+    transform: translate3d(-2px, 1px, 0) skew(6deg);
+    filter: grayscale(100%) invert(1);
+  }
+  94% {
+    transform: translate3d(2px, -1px, 0) skew(-5deg);
+    filter: grayscale(100%) contrast(1.9);
+  }
+}
+
+@keyframes noescape-hover-snap {
+  0% {
+    transform: translate3d(-4px, 0, 0) skewX(-3deg);
+    filter: grayscale(100%) contrast(1.75) invert(0.85);
+  }
+  45% {
+    transform: translate3d(4px, 1px, 0) skewX(2deg);
+    filter: grayscale(100%) contrast(1.5) invert(0);
+  }
+  75% {
+    transform: translate3d(-2px, -1px, 0);
+    filter: grayscale(100%) contrast(1.85) invert(0.25);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+    filter: grayscale(100%) contrast(1.2);
+  }
+}
+
+@keyframes noescape-text-twitch {
+  0%, 82%, 100% {
+    transform: translate3d(0, 0, 0);
+    text-shadow: 1px 0 rgba(255, 255, 255, 0.55), -1px 0 rgba(0, 0, 0, 0.9);
+  }
+  84% {
+    transform: translate3d(-2px, 0, 0) skewX(-4deg);
+    text-shadow: 3px 0 rgba(255, 255, 255, 0.85), -3px 0 rgba(120, 120, 120, 0.8);
+  }
+  88% {
+    transform: translate3d(3px, -1px, 0) skewX(5deg);
+    text-shadow: -3px 0 rgba(255, 255, 255, 0.9), 2px 0 rgba(40, 40, 40, 0.95);
+  }
+  93% {
+    transform: translate3d(-1px, 1px, 0);
+  }
+}
+
+/* Monochrome distortion on UI panels, icons, and album covers (never desaturating .no-escape-blood) */
+:root.no-escape-mode .glass-panel,
+:root.no-escape-mode .glass-card,
+:root.no-escape-mode .player-frosted-backdrop {
+  filter: grayscale(100%) contrast(1.22);
+  background-color: rgba(8, 8, 8, 0.82);
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+:root.no-escape-mode img:not(.no-escape-blood) {
+  filter: grayscale(100%) contrast(1.42) brightness(0.92);
+  animation: noescape-art-jitter 3.6s steps(2, end) infinite;
+}
+
+:root.no-escape-mode svg:not(.no-escape-blood) {
+  filter: grayscale(100%) contrast(1.3);
+  animation: noescape-icon-glitch 4.4s steps(2, end) infinite;
+}
+
+/* Stop moving/spinning player cover effects in /noescape while keeping clicks/icons glitching */
+:root.no-escape-mode .diamond-spin-active,
+:root.no-escape-mode .shape-spin-active,
+:root.no-escape-mode .shape-counter-active,
+:root.no-escape-mode .cover-fx-beat-ring,
+:root.no-escape-mode .cover-fx-beat-ring-delay,
+:root.no-escape-mode .cover-fx-aurora,
+:root.no-escape-mode .cover-fx-prism,
+:root.no-escape-mode .cover-fx-specular,
+:root.no-escape-mode .cover-fx-bokeh,
+:root.no-escape-mode .vinyl-spin-active,
+:root.no-escape-mode .beat-pulse-active {
+  animation: none !important;
+}
+
+:root.no-escape-mode .player-glow-a,
+:root.no-escape-mode .player-glow-b,
+:root.no-escape-mode .player-glow-c,
+:root.no-escape-mode .album-dual-ring-outer,
+:root.no-escape-mode .album-dual-ring-inner,
+:root.no-escape-mode .ambient-orb {
+  animation: none !important;
+  opacity: 0.16 !important;
+}
+
+:root.no-escape-mode .lbl-line-transition {
+  transition: transform 95ms steps(2, end), opacity 110ms steps(2, end), filter 120ms steps(2, end) !important;
+}
+
+:root.no-escape-mode .lbl-line-sweep {
+  background-image: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #ffffff var(--line-progress, 100%),
+    rgba(212, 212, 212, 0.5) var(--line-progress, 100%),
+    rgba(212, 212, 212, 0.5) 100%
+  );
+}
+
+:root.no-escape-mode .noescape-text-twitch {
+  animation: noescape-text-twitch 3.1s steps(2, end) infinite;
+}
+
+/* Slow crimson horror text scroll for intro & exit interstitials */
+@keyframes noescape-red-slow-scroll {
+  0% {
+    transform: translate3d(0, 18px, 0);
+    letter-spacing: 0.14em;
+    opacity: 0.2;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, -14px, 0);
+    letter-spacing: 0.28em;
+    opacity: 0.96;
+  }
+}
+
+.noescape-red-slow-scroll {
+  animation: noescape-red-slow-scroll 3.8s linear forwards;
+}
+
+/* Hover and Click Interactions Glitch Across the Whole App */
+:root.no-escape-mode button:hover,
+:root.no-escape-mode a:hover,
+:root.no-escape-mode [role="button"]:hover {
+  animation: noescape-hover-snap 220ms steps(2, end) !important;
+  box-shadow: 2px 0 0 rgba(255, 255, 255, 0.72), -2px 0 0 rgba(90, 90, 90, 0.9) !important;
+}
+
+:root.no-escape-mode button:active,
+:root.no-escape-mode a:active,
+:root.no-escape-mode [role="button"]:active {
+  transform: translate3d(3px, -2px, 0) scale(0.97) !important;
+  filter: grayscale(100%) invert(1) contrast(1.6) !important;
+}
+
+/* Sudden viewport-wide burst state toggled on randomized CRT static ticks */
+:root.no-escape-mode[data-noescape-burst="true"] main,
+:root.no-escape-mode[data-noescape-burst="true"] aside,
+:root.no-escape-mode[data-noescape-burst="true"] header,
+:root.no-escape-mode[data-noescape-burst="true"] nav {
+  transform: translate3d(-3px, 1px, 0) skewX(0.6deg);
+  filter: grayscale(100%) contrast(1.48);
+}
+
+/* Preserve vibrant crimson blood splatters anywhere inside monochrome containers */
+.no-escape-blood {
+  filter: none !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root.no-escape-mode img:not(.no-escape-blood),
+  :root.no-escape-mode svg:not(.no-escape-blood),
+  :root.no-escape-mode .noescape-text-twitch,
+  :root.no-escape-mode button:hover,
+  :root.no-escape-mode a:hover {
+    animation: none !important;
+  }
 }
 

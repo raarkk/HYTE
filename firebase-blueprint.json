@@ -48,6 +48,23 @@
           "type": "string",
           "maxLength": 32
         },
+        "handle": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "youtubeSyncEnabled": {
+          "type": "boolean"
+        },
+        "preferredCountry": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "performanceMode": {
+          "type": "boolean"
+        },
+        "lyricLatencyOffset": {
+          "type": "number"
+        },
         "customProviderNames": {
           "type": "array"
         },
@@ -103,7 +120,7 @@
         },
         "source": {
           "type": "string",
-          "enum": ["hyte", "youtube"]
+          "enum": ["raarkk", "hyte", "youtube"]
         },
         "createdAt": {
           "type": "string",

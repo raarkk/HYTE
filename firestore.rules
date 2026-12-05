@@ -46,8 +46,9 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'ownerId', 'displayName', 'email', 'photoURL',
           'appThemeId', 'playerDesignId', 'darkMode', 'adaptiveAlbumColor',
-          'batteryMode', 'devicePairingCode', 'customProviderNames',
-          'likedTrackIds', 'createdAt', 'updatedAt'
+          'batteryMode', 'devicePairingCode', 'handle', 'youtubeSyncEnabled',
+          'preferredCountry', 'performanceMode', 'lyricLatencyOffset',
+          'customProviderNames', 'likedTrackIds', 'createdAt', 'updatedAt'
         ])
         && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
@@ -59,6 +60,11 @@ service cloud.firestore {
         && data.adaptiveAlbumColor is bool
         && data.batteryMode is string && data.batteryMode in ['auto', 'always', 'off']
         && (!('devicePairingCode' in data) || (data.devicePairingCode is string && data.devicePairingCode.size() <= 32))
+        && (!('handle' in data) || (data.handle is string && data.handle.size() <= 40))
+        && (!('youtubeSyncEnabled' in data) || data.youtubeSyncEnabled is bool)
+        && (!('preferredCountry' in data) || (data.preferredCountry is string && data.preferredCountry.size() <= 10))
+        && (!('performanceMode' in data) || data.performanceMode is bool)
+        && (!('lyricLatencyOffset' in data) || (data.lyricLatencyOffset is number && data.lyricLatencyOffset >= -15 && data.lyricLatencyOffset <= 15))
         && (!('customProviderNames' in data) || (
           data.customProviderNames is list &&
           data.customProviderNames.size() <= 20 &&
@@ -86,7 +92,7 @@ service cloud.firestore {
           data.tracksMeta.size() <= 200 &&
           (data.tracksMeta.size() == 0 || data.tracksMeta[0] is map)
         ))
-        && (!('source' in data) || (data.source is string && data.source in ['hyte', 'youtube']))
+        && (!('source' in data) || (data.source is string && data.source in ['raarkk', 'hyte', 'youtube']))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -181,8 +187,9 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'displayName', 'email', 'photoURL',
           'appThemeId', 'playerDesignId', 'darkMode', 'adaptiveAlbumColor',
-          'batteryMode', 'devicePairingCode', 'customProviderNames',
-          'likedTrackIds', 'updatedAt'
+          'batteryMode', 'devicePairingCode', 'handle', 'youtubeSyncEnabled',
+          'preferredCountry', 'performanceMode', 'lyricLatencyOffset',
+          'customProviderNames', 'likedTrackIds', 'updatedAt'
         ]);
 
       allow delete: if isValidId(userId) && isOwner(userId);

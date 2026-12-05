@@ -1,10 +1,10 @@
 import React from 'react';
 
-interface HyteLogoProps {
+interface RaarkkLogoProps {
   className?: string;
 }
 
-export const HyteLogo: React.FC<HyteLogoProps> = ({ className = 'w-7 h-7' }) => {
+export const RaarkkLogo: React.FC<RaarkkLogoProps> = ({ className = 'w-7 h-7' }) => {
   return (
     <svg
       viewBox="0 0 32 32"
@@ -20,3 +20,5 @@ export const HyteLogo: React.FC<HyteLogoProps> = ({ className = 'w-7 h-7' }) => 
     </svg>
   );
 };
+
+export const HyteLogo = RaarkkLogo;

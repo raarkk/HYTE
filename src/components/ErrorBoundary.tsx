@@ -39,7 +39,7 @@ export class ErrorBoundary extends React.Component<
           <div className="max-w-md w-full rounded-2xl bg-[#0f1524] border border-sky-300/20 p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-sky-300">
               <AlertTriangle className="w-6 h-6 shrink-0" />
-              <h1 className="text-lg font-semibold">Hyte Music Recovery</h1>
+              <h1 className="text-lg font-semibold">Raarkk Recovery</h1>
             </div>
             <p className="text-sm text-slate-300 break-words leading-relaxed">{friendly}</p>
             <button
@@ -48,7 +48,7 @@ export class ErrorBoundary extends React.Component<
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-300 text-slate-950 font-semibold text-sm hover:bg-sky-200 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
-              Reload Hyte Music
+              Reload Raarkk
             </button>
           </div>
         </div>

@@ -1,5 +1,5 @@
-import { jsPDF } from 'jspdf';
 import { ActivityLogEntry, LyricLine, Playlist, Track } from '../types/music';
+import { toCompactWordLyricsDoc } from './lyricsEngine';
 
 function triggerDownload(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -12,17 +12,17 @@ function triggerDownload(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-export function exportLrcFileBlob(track: Track, lines: LyricLine[], includeBundleHeader = false) {
+export function buildLrcFileContent(track: Track, lines: LyricLine[], includeBundleHeader = false): string {
   const sorted = [...lines].sort((a, b) => a.time - b.time);
   const header = [
     `[ti:${track.title}]`,
     `[ar:${track.artist}]`,
     `[al:${track.album}]`,
     `[bpm:${track.bpm ?? 'Unknown'}]`,
-    `[by:Hyte Music Sync Studio]`,
+    `[by:Raarkk Sync Studio]`,
   ];
   if (includeBundleHeader) {
-    header.push(`[re:Hyte Offline Preloaded Package (${track.source.toUpperCase()} Live)]`);
+    header.push(`[re:Raarkk Offline Preloaded Package (${track.source.toUpperCase()} Live)]`);
   }
   const body = sorted.map((l) => {
     const m = Math.floor(l.time / 60);
@@ -42,11 +42,28 @@ export function exportLrcFileBlob(track: Track, lines: LyricLine[], includeBundl
     }
     return `${lineTag}${l.text}`;
   });
-  const blob = new Blob([[...header, '', ...body].join('\n')], {
+  return [...header, '', ...body].join('\n');
+}
+
+export function exportLrcFileBlob(track: Track, lines: LyricLine[], includeBundleHeader = false) {
+  const lrcText = buildLrcFileContent(track, lines, includeBundleHeader);
+  const blob = new Blob([lrcText], {
     type: 'text/plain;charset=utf-8',
   });
   const slug = track.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   triggerDownload(blob, `${slug}.lrc`);
+}
+
+export function exportCompactLyricsJsonBlob(track: Track, lines: LyricLine[]) {
+  const doc = toCompactWordLyricsDoc(lines, {
+    trackId: track.id,
+    youtubeVideoId: track.youtubeVideoId,
+  });
+  const blob = new Blob([JSON.stringify(doc, null, 2)], {
+    type: 'application/json;charset=utf-8',
+  });
+  const slug = track.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'lyrics';
+  triggerDownload(blob, `${slug}.lyrics.json`);
 }
 
 function escapeCsv(val: string): string {
@@ -72,7 +89,152 @@ export function exportActivityLogsCsv(
   ].join('\n');
 
   const blob = new Blob([rows], { type: 'text/csv;charset=utf-8' });
-  triggerDownload(blob, `hyte-music-activity-${new Date().toISOString().slice(0, 10)}.csv`);
+  triggerDownload(blob, `raarkk-activity-${new Date().toISOString().slice(0, 10)}.csv`);
+}
+
+function sanitizePdfText(raw: string): string {
+  return String(raw || '')
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/[^\x20-\x7E]/g, '?')
+    .replace(/\\/g, '\\\\')
+    .replace(/\(/g, '\\(')
+    .replace(/\)/g, '\\)');
+}
+
+function wrapLine(text: string, maxChars: number): string[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [''];
+  const lines: string[] = [];
+  let current = '';
+  for (const w of words) {
+    if (!current) {
+      current = w;
+    } else if (current.length + 1 + w.length <= maxChars) {
+      current += ' ' + w;
+    } else {
+      lines.push(current);
+      current = w;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+export interface PdfTextOp {
+  text: string;
+  size: number;
+  bold?: boolean;
+  y: number;
+  x: number;
+}
+
+export function buildActivityReportPdfBytes(
+  logs: ActivityLogEntry[],
+  playlists: Playlist[],
+  accountLabel: string,
+  cachedCount: number
+): Uint8Array {
+  const pages: string[] = [];
+  let ops: string[] = [];
+  let y = 785;
+
+  const pushPage = () => {
+    pages.push(ops.join('\n'));
+    ops = [];
+    y = 785;
+  };
+
+  const addText = (text: string, x: number, fontSize: number, bold = false, lineStep = fontSize + 5) => {
+    if (y < 52) {
+      pushPage();
+    }
+    const fontKey = bold ? 'F2' : 'F1';
+    ops.push(`BT /${fontKey} ${fontSize} Tf 1 0 0 1 ${x} ${y} Tm (${sanitizePdfText(text)}) Tj ET`);
+    y -= lineStep;
+  };
+
+  addText('Raarkk - Activity & Backup Report', 40, 17, true, 22);
+  addText(
+    `Generated: ${new Date().toLocaleString()} | Account: ${accountLabel} | Playlists: ${playlists.length} | Cached Tracks: ${cachedCount}`,
+    40,
+    9.5,
+    false,
+    18
+  );
+
+  ops.push(`0.78 0.82 0.88 RG 0.8 w 40 ${y + 6} m 555 ${y + 6} l S`);
+  y -= 12;
+
+  addText('Recent Playback & Sync Activity', 40, 12, true, 18);
+  const rowsToPrint = logs.slice(0, 26);
+  if (rowsToPrint.length === 0) {
+    addText('No session activity recorded yet.', 40, 9.5, false, 16);
+  } else {
+    for (const entry of rowsToPrint) {
+      const line = `[${entry.timestamp}] ${entry.action} - ${entry.trackTitle} (${entry.detail})`;
+      for (const wrapped of wrapLine(line, 94)) {
+        addText(wrapped, 40, 9.5, false, 13);
+      }
+      y -= 3;
+    }
+  }
+
+  y -= 10;
+  addText('Library Playlists Summary', 40, 12, true, 18);
+  if (playlists.length === 0) {
+    addText('No saved playlists.', 44, 9.5, false, 15);
+  } else {
+    for (const pl of playlists) {
+      for (const wrapped of wrapLine(`* ${pl.title} (${pl.type}) - ${pl.trackCount} songs`, 92)) {
+        addText(wrapped, 44, 9.5, false, 14);
+      }
+    }
+  }
+
+  if (ops.length > 0 || pages.length === 0) {
+    pages.push(ops.join('\n'));
+  }
+
+  const encoder = new TextEncoder();
+  const objects: string[] = [];
+  // 1: Catalog, 2: Pages, 3: Helvetica, 4: Helvetica-Bold, then pairs of [Page, Content]
+  const pageCount = pages.length;
+  const pageObjNums = pages.map((_, idx) => 5 + idx * 2);
+
+  objects.push(`1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`);
+  objects.push(
+    `2 0 obj\n<< /Type /Pages /Kids [${pageObjNums.map((n) => `${n} 0 R`).join(' ')}] /Count ${pageCount} >>\nendobj\n`
+  );
+  objects.push(`3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n`);
+  objects.push(`4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n`);
+
+  pages.forEach((streamContent, idx) => {
+    const pageNum = 5 + idx * 2;
+    const contentNum = pageNum + 1;
+    const streamBytes = encoder.encode(streamContent).byteLength;
+    objects.push(
+      `${pageNum} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentNum} 0 R >>\nendobj\n`
+    );
+    objects.push(
+      `${contentNum} 0 obj\n<< /Length ${streamBytes} >>\nstream\n${streamContent}\nendstream\nendobj\n`
+    );
+  });
+
+  let pdf = '%PDF-1.4\n';
+  const offsets: number[] = [0];
+  for (const obj of objects) {
+    offsets.push(encoder.encode(pdf).byteLength);
+    pdf += obj;
+  }
+  const xrefStart = encoder.encode(pdf).byteLength;
+  pdf += `xref\n0 ${objects.length + 1}\n`;
+  pdf += `0000000000 65535 f \n`;
+  for (let i = 1; i <= objects.length; i++) {
+    pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+  }
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
+
+  return encoder.encode(pdf);
 }
 
 export function exportActivityLogsPdf(
@@ -81,73 +243,7 @@ export function exportActivityLogsPdf(
   accountLabel: string,
   cachedCount: number
 ) {
-  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
-  let y = 48;
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(18);
-  doc.setTextColor(14, 116, 144);
-  doc.text('Hyte Music — Activity & Backup Report', 40, y);
-
-  y += 22;
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10);
-  doc.setTextColor(90, 98, 112);
-  doc.text(
-    `Generated: ${new Date().toLocaleString()}  |  Account: ${accountLabel}  |  Playlists: ${playlists.length}  |  Cached Tracks: ${cachedCount}`,
-    40,
-    y
-  );
-
-  y += 24;
-  doc.setDrawColor(200, 210, 224);
-  doc.line(40, y, 555, y);
-  y += 20;
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
-  doc.setTextColor(20, 28, 45);
-  doc.text('Recent Playback & Sync Activity', 40, y);
-  y += 18;
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9.5);
-  const rowsToPrint = logs.slice(0, 26);
-  if (rowsToPrint.length === 0) {
-    doc.text('No session activity recorded yet.', 40, y);
-    y += 18;
-  } else {
-    for (const entry of rowsToPrint) {
-      if (y > 760) {
-        doc.addPage();
-        y = 48;
-      }
-      const line = `[${entry.timestamp}] ${entry.action} — ${entry.trackTitle} (${entry.detail})`;
-      const wrapped = doc.splitTextToSize(line, 510);
-      doc.text(wrapped, 40, y);
-      y += wrapped.length * 13 + 4;
-    }
-  }
-
-  y += 14;
-  if (y > 720) {
-    doc.addPage();
-    y = 48;
-  }
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
-  doc.text('Library Playlists Summary', 40, y);
-  y += 18;
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9.5);
-  for (const pl of playlists) {
-    if (y > 760) {
-      doc.addPage();
-      y = 48;
-    }
-    doc.text(`• ${pl.title} (${pl.type}) — ${pl.trackCount} songs`, 44, y);
-    y += 15;
-  }
-
-  doc.save(`hyte-music-report-${new Date().toISOString().slice(0, 10)}.pdf`);
+  const bytes = buildActivityReportPdfBytes(logs, playlists, accountLabel, cachedCount);
+  const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' });
+  triggerDownload(blob, `raarkk-report-${new Date().toISOString().slice(0, 10)}.pdf`);
 }

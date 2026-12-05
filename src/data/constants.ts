@@ -1,79 +1,102 @@
-import { LyricProviderConfig, PlayerDesignId, ThemeId } from '../types/music';
+import { AppFontId, ChartCountryCode, LyricProviderConfig, ThemeId } from '../types/music';
 
-// 8 Original Nicknamed Lyric Providers (no third-party brand names exposed)
 export const DEFAULT_PROVIDERS: LyricProviderConfig[] = [
   {
     id: 'unison',
     nickname: 'Unison',
+    maintainer: 'Haimiya',
     code: 'UN',
-    tag: 'PRIMARY · WBW',
-    description: 'Live timed lyric matching with word-by-word cadence pacing',
+    tag: 'PRIMARY · LBL/WBW',
+    description: 'High-precision live LRC & Studio word cadence index (Unison - Haimiya)',
     enabled: true,
     supportsWordByWord: true,
   },
   {
-    id: 'cadence',
-    nickname: 'Cadence',
-    code: 'CD',
-    tag: 'SYLLABLE SYNC',
-    description: 'Beat-aligned live syllable timing across track timestamps',
+    id: 'lyrica',
+    nickname: 'Lyrica',
+    maintainer: 'Kurose',
+    code: 'LY',
+    tag: 'LIVE · MULTILINGUAL',
+    description: 'Live J-Pop, K-Pop & global timed syllable feed (Lyrica - Kurose)',
     enabled: true,
     supportsWordByWord: true,
+  },
+  {
+    id: 'lyrics-ovh-mb',
+    nickname: 'lyrics.ovh + MusicBrainz',
+    maintainer: 'MusicBrainz Index',
+    code: 'MB',
+    tag: 'CANONICAL · LBL',
+    description: 'Canonical recording lookup via MusicBrainz paired with lyrics.ovh',
+    enabled: true,
+    supportsWordByWord: false,
+  },
+  {
+    id: 'lyricdisplay',
+    nickname: 'LyricDisplay',
+    maintainer: 'Guardz',
+    code: 'LD',
+    tag: 'TV STAGE · LBL',
+    description: 'Zero-drift large-screen display LRC matcher (LyricDisplay - Guardz)',
+    enabled: true,
+    supportsWordByWord: true,
+  },
+  {
+    id: 'airlyrics',
+    nickname: 'AirLyrics',
+    maintainer: 'Ya-hoo~',
+    code: 'AL',
+    tag: 'FAST RELAY',
+    description: 'Low-latency live vocal timestamp mirror (AirLyrics - Ya-hoo~)',
+    enabled: true,
+    supportsWordByWord: true,
+  },
+  {
+    id: 'lyrics-finder',
+    nickname: 'Lyrics-Finder',
+    maintainer: 'Mio',
+    code: 'LF',
+    tag: 'SMART QUERY',
+    description: 'Fuzzy title & artist phonetic verse resolver (Lyrics-Finder - Mio)',
+    enabled: true,
+    supportsWordByWord: false,
+  },
+  {
+    id: 'lyric-api-go',
+    nickname: 'lyric-api-go',
+    maintainer: 'Leonora',
+    code: 'LG',
+    tag: 'HIGH SPEED',
+    description: 'Fast clean-title lyric API resolver (lyric-api-go - Leonora)',
+    enabled: true,
+    supportsWordByWord: false,
   },
   {
     id: 'echovault',
     nickname: 'EchoVault',
+    maintainer: 'Community',
     code: 'EV',
     tag: 'OPEN ARCHIVE',
-    description: 'Live community time-stamped LRC vault',
+    description: 'Community timestamped LRC fallback repository',
     enabled: true,
     supportsWordByWord: false,
   },
-  {
-    id: 'sonneta',
-    nickname: 'Sonneta',
-    code: 'SN',
-    tag: 'MULTILINGUAL',
-    description: 'Original script and multilingual timed lyric index',
-    enabled: true,
-    supportsWordByWord: true,
-  },
-  {
-    id: 'velvetsync',
-    nickname: 'VelvetSync',
-    code: 'VS',
-    tag: 'STUDIO GRADE',
-    description: 'Duration-matched live vocal timestamp alignment',
-    enabled: true,
-    supportsWordByWord: true,
-  },
-  {
-    id: 'pulseline',
-    nickname: 'PulseLine',
-    code: 'PL',
-    tag: 'FAST LBL',
-    description: 'Low-latency live line-by-line lyric stream',
-    enabled: true,
-    supportsWordByWord: false,
-  },
-  {
-    id: 'chromaverse',
-    nickname: 'ChromaVerse',
-    code: 'CV',
-    tag: 'KARAOKE WBW',
-    description: 'Color-swept live word highlighting feed',
-    enabled: true,
-    supportsWordByWord: true,
-  },
-  {
-    id: 'harmonia',
-    nickname: 'Harmonia',
-    code: 'HM',
-    tag: 'PLAIN + LRC',
-    description: 'Full live verse & chorus fallback archive',
-    enabled: true,
-    supportsWordByWord: false,
-  },
+];
+
+export const CHART_COUNTRIES: Array<{
+  code: ChartCountryCode;
+  label: string;
+  appleStorefront: string;
+}> = [
+  { code: 'PH', label: 'Philippines', appleStorefront: 'ph' },
+  { code: 'US', label: 'United States', appleStorefront: 'us' },
+  { code: 'JP', label: 'Japan', appleStorefront: 'jp' },
+  { code: 'KR', label: 'South Korea', appleStorefront: 'kr' },
+  { code: 'GB', label: 'United Kingdom', appleStorefront: 'gb' },
+  { code: 'AU', label: 'Australia', appleStorefront: 'au' },
+  { code: 'DE', label: 'Germany', appleStorefront: 'de' },
+  { code: 'BR', label: 'Brazil', appleStorefront: 'br' },
+  { code: 'GLOBAL', label: 'Global', appleStorefront: 'us' },
 ];
 
 export const APP_THEMES: Array<{
@@ -83,9 +106,10 @@ export const APP_THEMES: Array<{
   swatch: [string, string, string];
   isLight?: boolean;
 }> = [
-  { id: 'glacier', name: 'Glacier Blue & Silver', subtitle: 'Native Default', swatch: ['#0a0e1a', '#7dd3fc', '#c0d8e8'] },
-  { id: 'obsidian', name: 'Obsidian Void', subtitle: 'Pure Deep OLED', swatch: ['#05070d', '#38bdf8', '#94a3b8'] },
-  { id: 'daylight', name: 'Silver Daylight', subtitle: 'Crisp Light Mode', swatch: ['#f1f5f9', '#0284c7', '#475569'], isLight: true },
+  { id: 'raarkk-silver', name: 'Black & Silver', subtitle: 'Raarkk Glass Default', swatch: ['#060608', '#e2e8f0', '#94a3b8'] },
+  { id: 'glacier', name: 'Glacier Blue & Silver', subtitle: 'Frosted Ice Accent', swatch: ['#0a0e1a', '#7dd3fc', '#c0d8e8'] },
+  { id: 'obsidian', name: 'Obsidian Void', subtitle: 'Deep OLED Night', swatch: ['#05070d', '#38bdf8', '#94a3b8'] },
+  { id: 'daylight', name: 'Silver Daylight', subtitle: 'Crisp Light Mode', swatch: ['#f1f5f9', '#1e293b', '#64748b'], isLight: true },
   { id: 'neon-aurora', name: 'Neon Aurora', subtitle: 'Electric Cyan & Violet', swatch: ['#090b1a', '#22d3ee', '#a855f7'] },
   { id: 'crimson-dusk', name: 'Crimson Dusk', subtitle: 'Warm Velvet Cinema', swatch: ['#1c0909', '#f87171', '#fbbf24'] },
   { id: 'amber-gold', name: 'Amber Studio', subtitle: 'Burnished Gold', swatch: ['#161006', '#fbbf24', '#d6d3d1'] },
@@ -95,19 +119,63 @@ export const APP_THEMES: Array<{
   { id: 'monochrome', name: 'Carbon Silver', subtitle: 'Minimalist Mono', swatch: ['#111113', '#f4f4f5', '#a1a1aa'] },
 ];
 
-export const PLAYER_DESIGNS: Array<{
-  id: PlayerDesignId;
+const CJK_FALLBACK = '"Noto Sans KR", "Noto Sans JP", "Apple SD Gothic Neo", "Malgun Gothic", "Hiragino Sans", sans-serif';
+
+export const APP_FONTS: Array<{
+  id: AppFontId;
   name: string;
-  description: string;
+  subtitle: string;
+  displayStack: string;
+  bodyStack: string;
 }> = [
-  { id: 'screenshot-split', name: '1. Split Cinema & Lyrics', description: 'Dual-column artwork + spinning diamond & giant synced lyrics' },
-  { id: 'spinning-diamond', name: '2. Diamond Halo Stage', description: 'Oversized rotating Blue-Silver diamond backdrop behind album art' },
-  { id: 'compact-focus', name: '3. Compact Centerpiece', description: 'Clean floating card artwork with minimal inline controls' },
-  { id: 'vinyl-turntable', name: '4. Vinyl Turntable', description: 'Spinning grooved record emerging from album sleeve while playing' },
-  { id: 'prism-glass', name: '5. Frosted Prism Glass', description: 'Refractive crystal framing with live BPM telemetry' },
-  { id: 'kinetic-waveform', name: '6. Kinetic Spectrum', description: 'Live reactive audio frequency bars synchronized to playback' },
-  { id: 'cinema-widescreen', name: '7. Cinema Widescreen', description: 'Edge-to-edge ambient artwork with bold bottom lyric ticker' },
-  { id: 'minimalist-mono', name: '8. Editorial Minimal', description: 'Architectural hairlines and crisp monospace timing readouts' },
-  { id: 'aurora-halo', name: '9. Aurora Concentric', description: 'Multi-ring radial glow shifting with album cover palette' },
-  { id: 'studio-teleprompter', name: '10. Studio Teleprompter', description: 'Giant 3-line karaoke spotlight with word-by-word sweep' },
+  {
+    id: 'outfit',
+    name: 'Outfit Studio',
+    subtitle: 'Crisp geometric silver default',
+    displayStack: `"Outfit", "Plus Jakarta Sans", ${CJK_FALLBACK}`,
+    bodyStack: `"Plus Jakarta Sans", "Outfit", ${CJK_FALLBACK}`,
+  },
+  {
+    id: 'plus-jakarta',
+    name: 'Plus Jakarta',
+    subtitle: 'Balanced editorial legibility',
+    displayStack: `"Plus Jakarta Sans", "Outfit", ${CJK_FALLBACK}`,
+    bodyStack: `"Plus Jakarta Sans", ${CJK_FALLBACK}`,
+  },
+  {
+    id: 'bricolage',
+    name: 'Bricolage Grotesque',
+    subtitle: 'Expressive indie & city-pop display',
+    displayStack: `"Bricolage Grotesque", "Outfit", ${CJK_FALLBACK}`,
+    bodyStack: `"Manrope", "Plus Jakarta Sans", ${CJK_FALLBACK}`,
+  },
+  {
+    id: 'manrope',
+    name: 'Manrope Clean',
+    subtitle: 'Architectural wide-screen clarity',
+    displayStack: `"Manrope", "Outfit", ${CJK_FALLBACK}`,
+    bodyStack: `"Manrope", ${CJK_FALLBACK}`,
+  },
+  {
+    id: 'syne',
+    name: 'Syne Avant',
+    subtitle: 'Bold avant-garde stage headlines',
+    displayStack: `"Syne", "Outfit", ${CJK_FALLBACK}`,
+    bodyStack: `"Plus Jakarta Sans", ${CJK_FALLBACK}`,
+  },
+  {
+    id: 'cormorant',
+    name: 'Cormorant Editorial',
+    subtitle: 'High-contrast acoustic serif',
+    displayStack: `"Cormorant Garamond", Georgia, ${CJK_FALLBACK}`,
+    bodyStack: `"Plus Jakarta Sans", ${CJK_FALLBACK}`,
+  },
+  {
+    id: 'jetbrains',
+    name: 'JetBrains Mono',
+    subtitle: 'Precision synthwave monospace',
+    displayStack: `"JetBrains Mono", "Noto Sans KR", "Noto Sans JP", monospace`,
+    bodyStack: `"JetBrains Mono", "Plus Jakarta Sans", ${CJK_FALLBACK}`,
+  },
 ];
+
